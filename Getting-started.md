@@ -239,7 +239,7 @@ func runServer() {
 
 func runClient() {
     ctx := context.Background()
-    client, err := neffos.Dial(ctx, gorilla.DefaultDialer,"ws://localhost:8080/echo", events)
+    client, err := neffos.Dial(ctx,gorilla.DefaultDialer,"ws://localhost:8080/echo",events)
     if err != nil {
         panic(err)
     }
