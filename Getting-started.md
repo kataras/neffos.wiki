@@ -104,7 +104,7 @@ c, err := client.Connect(ctx, "v1")
 c.Emit("echo", []byte("Greetings!"))
 ```
 
-The client's `onEcho` will be fired and it print the message of `echo back: Greetings!`.
+The client's `onEcho` will be fired and it will print the message of `echo back: Greetings!`.
 
 Note that event emitting and firing are asynchronous operations, if you exit the program immediately after it, there is not enough time to fire back the `"echo"` event that the server-side remotely fired.
 
