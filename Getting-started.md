@@ -47,7 +47,7 @@ Creating a websocket server is done by the `neffos.New` package-level function.
 
 A neffos server expects a compatible `neffos.Upgrader` to upgrade HTTP incoming connection to WebSocket. A neffos (Go) client expects a compatible `neffos.Dialer` to dial the neffos websocket server.
 
-Among the neffos import statement, add one of the two built-in compatible Upgraders & Dialers. For example the `neffos/gorilla` subpackage helps us adapt the gorilla websocket implementation into neffos.
+Among the neffos import statement, add one of the two built-in compatible Upgraders & Dialers. For example the `neffos/gorilla` sub-package helps us adapt the gorilla websocket implementation into neffos.
 
 Read more about [[Upgraders and Dialers|Upgraders-and-dialers]].
 
@@ -74,31 +74,39 @@ The `neffos.Server` completes the `http.Handler` interface.
 func (*Server) ServeHTTP(http.ResponseWriter, *http.Request)
 ```
 
-Assuming that we want our websocket clients to communicate with our websocket server through the `localhost:8080/echo` http endpoint;
+Assuming that we want our websocket clients to communicate with our websocket server through the `localhost:8080/chat` http endpoint;
 
 If you choose `net/http`, this is how you register the neffos server to an http endpoint:
 
 ```go
-import "net/http"
+import (
+    // [...]
+    "net/http"
+)
 
 func main() {
     // [websocketServer = ...]
     router := http.NewServeMux()
-    router.Handle("/echo", websocketServer)
+    router.Handle("/chat", websocketServer)
 
     http.ListenAndServe(":8080", router)
 }
 ```
 
-Otherwise install iris using the `go get -u github.com/kataras/iris` terminal command and follow the below:
+Otherwise install iris using the `go get -u github.com/kataras/iris` terminal command.
+Iris has its own adapter for neffos, it lives inside its `iris/websocket` sub-package, we need to import that as well.
 
 ```go
-import "github.com/kataras/iris"
+import (
+    // [...]
+    "github.com/kataras/iris"
+    "github.com/kataras/iris/websocket"
+)
 
 func main() {
     // [websocketServer = ...]
     app := iris.New()
-    app.Get("/echo", websocketServer)
+    app.Get("/chat", websocket.Handler(websocketServer))
 
     app.Run(iris.Addr(":8080"))
 }
