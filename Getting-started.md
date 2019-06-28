@@ -97,7 +97,7 @@ client, err := neffos.Dial(ctx, gorilla.DefaultDialer, "ws://localhost:8080/echo
 
 The client must be connected to one or more server namespaces (even if a namespace is empty `""`) in order to initialize the communication between them.
 
-Let's connect our client to the `"v1"` namespace and emit the `"echo"` event with the data of `"Greeetings!"`.
+Let's connect our client to the `"v1"` namespace and emit the remote (in this case, server side's) `"echo"` event with the data of `"Greeetings!"`.
 
 ```go
 c, err := client.Connect(ctx, "v1")
