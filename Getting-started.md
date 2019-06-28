@@ -24,12 +24,15 @@ import (
 
 Incoming events are being captured through callbacks. A callback declaration is a type of `func(*neffos.NSConn, neffos.Message) error`.
 
+Note that in this example, we share the same event's callback across client and server sides, depending on your app's requirements you may want to separate those events.
+
 ```go
 func onEcho(c *neffos.NSConn, msg neffos.Message) error {
     body := string(msg.Body)
     log.Println(body)
 
     if !c.Conn.IsClient() {
+        // this block will only run on a server-side callback.
         newBody := append([]byte("echo back: "), msg.Body...)
         return neffos.Reply(newBody)
     }
@@ -110,8 +113,6 @@ import (
     "github.com/kataras/neffos/gorilla"
 )
 ```
-
-Note that in this example, we use the same `events variable` to share namespaces and events across server and client sides, depending on your app's requirements you may want to separate those events.
 
 Creating a websocket server is done by the `neffos.New` package-level function.
 
