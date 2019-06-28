@@ -84,7 +84,7 @@ Creating a websocket client is done by the `Dial` package-level function.
 
 The `Dial` function accepts a `context.Context` as its first parameter which you can use to manage dialing timeout.
 
-The `url` as second input parameter is the endpoint which our websocket server waits for incoming requests,  i.e `ws://localhost:8080/echo`.
+The `url` as its third input parameter is the endpoint which our websocket server waits for incoming requests,  i.e `ws://localhost:8080/echo`.
 
 The final parameter you have to pass to create both client and server is a `ConnHandler` (`Events` or `Namespaces with Events`).
 
