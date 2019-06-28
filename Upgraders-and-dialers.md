@@ -18,7 +18,7 @@ Neffos provides an easy way to adapt those through the following sub-packages:
     * DefaultDialer
     * Dialer(dialer ws.Dialer) neffos.Dialer
 
-However, it is possible to wrap an existing one or implement your own one and adapt to a neffos server and/or neffos client.
+However, it is possible to wrap an existing one or implement your own and pass it to a neffos server and/or neffos client.
 
 The `neffos.New` accepts a [neffos.Upgrader](https://github.com/kataras/neffos/blob/cba8bdc529df9f6c646ddab6ab768b6bde50af5d/server.go#L18).
 
@@ -52,6 +52,8 @@ Socket interface {
 **Usage**
 
 ```go
+package server
+
 import (
     "github.com/kataras/neffos"
     "github.com/kataras/neffos/gorilla"
@@ -65,7 +67,11 @@ func main() {
 ```
 
 ```go
+package client
+
 import (
+    "context"
+
     "github.com/kataras/neffos"
     "github.com/kataras/neffos/gorilla"
 )
