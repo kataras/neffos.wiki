@@ -106,7 +106,7 @@ c.Emit("echo", []byte("Greetings!"))
 
 The client's `onEcho` will be fired and it will print the message of `echo back: Greetings!`.
 
-Note that event emitting and firing are asynchronous operations, if you exit the program immediately after it, there is not enough time to fire back the `"echo"` event that the server-side remotely fired.
+Note that event emitting and firing are asynchronous operations, if you exit the program immediately after it, there is not enough time to fire back the `"echo"` event that the server-side remotely fired from its side.
 
 However, if you need to block until response is received use the `c.Ask` instead:
 
@@ -135,7 +135,7 @@ The `neffos.Server` completes the `http.Handler` interface.
 func (*Server) ServeHTTP(http.ResponseWriter, *http.Request)
 ```
 
-Assuming that we want our websocket clients to communicate with our websocket server through the `localhost:8080/echo` http endpoint;
+Assuming that we want our websocket clients to communicate with our websocket server through the `localhost:8080/echo` endpoint, follow the below guide.
 
 If you choose `net/http`, this is how you register the neffos server to an http endpoint:
 
