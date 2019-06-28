@@ -55,7 +55,7 @@ Which is the same as:
 c.Conn.Write(neffos.Message{Namespace: "v1", Event: "echo", Body: newBody})
 ```
 
-Callbacks are registered via the `Namespaces & Events` event-driven API. Let's add an `"echo"` event on a namespace called `"v1"`. Note that `Events` can be registered without a namespace but it's highly recommented that you put them under a non-empty namespace for future maintainability.
+Callbacks are registered via the `Namespaces & Events` event-driven API. Let's add an `"echo"` event on a namespace called `"v1"`. Note that `Events` can be registered without a namespace as well but it's highly recommented that you put them under a non-empty namespace for future maintainability.
 
 ```go
 var events = neffos.Namespaces{
@@ -86,42 +86,45 @@ Creating a websocket client is done by the `Dial` package-level function.
 
 The `Dial` function accepts a `context.Context` as its first parameter which you can use to manage dialing timeout.
 
+The `url` which is the endpoint which our websocket server waits for incoming requests,  i.e `ws://localhost:8080/echo`.
+
 The final parameter you have to pass to create both client and server is a `ConnHandler` (`Events` or `Namespaces with Events`).
 
 ```go
-client, err := neffos.Dial(context.Background(), gorilla.DefaultDialer, events)
+ctx := context.Background()
+client, err := neffos.Dial(ctx, gorilla.DefaultDialer, "ws://localhost:8080/echo", events)
 ```
 
-## Connect the Client to a namespace
+## Connect the Client to a Namespace
 
 The client must be connected to one or more server namespaces (even if a namespace is empty `""`) in order to init the communication between them.
 
 Let's connect our client to the `"v1"` namespace and send data to its `"echo"` event.
 
 ```go
-c, err := client.Connect("v1")
+c, err := client.Connect(ctx, "v1")
 c.Emit("echo", []byte("Greetings!"))
 ```
 
+The client's `onEcho` will be fired and it print the message of `echo back: Greetings!`.
+
+Note that event emitting and firing are asynchronous operations, if you exit the program immediately after it, there is not enough time to fire back the `"echo"` event that the server-side remotely fired.
+
+However, if you need to block until response is received use the `c.Ask` instead:
+
+```go
+responseMessage, err := c.Ask(ctx, "echo", []byte("Greetings!"))
+```
+In that case, the `responseMessage.Body` is expected to be `[]byte("echo back: Greetings!")`.
+
 ## Create the Server
+
+Creating a websocket server is done by the `neffos.New` package-level function.
 
 A neffos server expects a compatible `neffos.Upgrader` to upgrade HTTP incoming connection to WebSocket.
 
 ```go
-import (
-    // [...]
-    "github.com/kataras/neffos/gorilla"
-)
-```
-
-Creating a websocket server is done by the `neffos.New` package-level function.
-
-Define a `main` function and create the server with the events variable we declared above.
-
-```go
-func main() {
-    websocketServer := neffos.New(gorilla.DefaultUpgrader, events)
-}
+websocketServer := neffos.New(gorilla.DefaultUpgrader, events)
 ```
 
 ## Run the Server
@@ -169,5 +172,87 @@ func main() {
     app.Get("/echo", websocket.Handler(websocketServer))
 
     app.Run(iris.Addr(":8080"))
+}
+```
+
+## Putting it all together
+
+The final program, which contains both server and client side is just **75 lines of code**.
+
+```go
+package main
+
+import (
+	"context"
+	"log"
+	"net/http"
+	"os"
+
+	"github.com/kataras/neffos"
+	"github.com/kataras/neffos/gorilla"
+)
+
+var events = neffos.Namespaces{
+	"v1": neffos.Events{
+		"echo": onEcho,
+	},
+}
+
+func onEcho(c *neffos.NSConn, msg neffos.Message) error {
+	body := string(msg.Body)
+	log.Println(body)
+
+	if !c.Conn.IsClient() {
+		newBody := append([]byte("echo back: "), msg.Body...)
+		return neffos.Reply(newBody)
+	}
+
+	return nil
+}
+
+func main() {
+	args := os.Args[1:]
+	if len(args) == 0 {
+		log.Fatalf("expected program to start with 'server' or 'client' argument")
+	}
+	side := args[0]
+
+	switch side {
+	case "server":
+		runServer()
+	case "client":
+		runClient()
+	default:
+		log.Fatalf("unexpected argument, expected 'server' or 'client' but got '%s'", side)
+	}
+}
+
+func runServer() {
+	websocketServer := neffos.New(gorilla.DefaultUpgrader, events)
+
+	router := http.NewServeMux()
+	router.Handle("/echo", websocketServer)
+
+	log.Println("Serving websockets on localhost:8080/echo")
+	log.Fatal(http.ListenAndServe(":8080", router))
+}
+
+func runClient() {
+	ctx := context.Background()
+	client, err := neffos.Dial(ctx, gorilla.DefaultDialer, "ws://localhost:8080/echo", events)
+	if err != nil {
+		panic(err)
+	}
+
+	c, err := client.Connect(ctx, "v1")
+	if err != nil {
+		panic(err)
+	}
+
+	c.Emit("echo", []byte("Greetings!"))
+
+	// a channel that blocks until client is terminated,
+	// i.e by CTRL/CMD +C.
+	<-client.NotifyClose
 }
 ```
