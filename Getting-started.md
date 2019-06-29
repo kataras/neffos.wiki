@@ -254,3 +254,16 @@ func runClient() {
     <-client.NotifyClose
 }
 ```
+
+**Run it**
+
+```go
+$ go run echo.go server
+> 2019/06/29 02:24:41 Serving websockets on localhost:8080/echo
+> 2019/06/29 02:25:34 Greetings!
+```
+
+```go
+$ go run echo.go client
+> 2019/06/29 02:25:34 echo back: Greetings!
+```
