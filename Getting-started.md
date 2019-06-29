@@ -2,7 +2,27 @@ Neffos provides a comprehensive API to work with. Identical API and keywords bet
 
 Here is a quick outline of the flow you'll use:
 
-[[_assets/ascii_outline.png]]
+[[_assets/ascii_outline.png|_assets/ascii_outline.txt]]
+
+All features are always in-sync between server and client side connections, each side gets notified of mutations.
+
+End-developers can implement deadlines to actions like `Conn#Connect`, `Conn#Ask`, `NSConn#Disconnect`, `NSConn#Ask`, `NSConn#JoinRoom`, `Room#Leave` and etc.
+Methods that have to do with remote side response accept a `context.Context` as their first argument.
+
+### Dialing
+
+1. Client connection is initialized through the `neffos.Dial` (or `neffos.dial` on javascript side) method.
+2. Server can dismiss with an error any incoming client through its `server.OnConnect -> return err != nil` callback.
+
+
+### Send data through events
+
+1. `Emit` sends data and fires a specific event back to the remote side.
+2. A client can NOT communicate directly to the rest of the clients.
+3. Server is the only one which is able to send messages to one or more clients. 
+4. To send data to all clients use the `Conn.Server().Broadcast` method. If its first argument is not nil then it sends data to all except that one connection ID.
+
+---------
 
 Now, let's start by building a small echo application between server and a client. Client will send something and server will respond with a prefix of `"echo back: "`.
 
