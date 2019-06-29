@@ -1,4 +1,4 @@
-We've already seen how to declare and connect to namespaces but details are not covereted yet.
+We've already seen how to declare and connect to namespaces but details were missing. In this section you will learn how to disallow a client from connecting to a namespace and what namespace really is.
 
 Here is a list of what we mean with the word `Namespaces`.
 
