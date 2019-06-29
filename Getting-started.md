@@ -1,6 +1,10 @@
 Neffos provides a comprehensive API to work with. Identical API and keywords between server and client sides.
 
-Let's start by building a small echo application between server and a client. Client will send something and server will respond with a prefix of `"echo back: "`.
+Here is a quick outline of the flow you'll use:
+
+[[_assets/ascii_outline.png]]
+
+Now, let's start by building a small echo application between server and a client. Client will send something and server will respond with a prefix of `"echo back: "`.
 
 Supposedly we have both server and client side in the same project (or package).
 
