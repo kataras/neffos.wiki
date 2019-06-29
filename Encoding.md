@@ -258,7 +258,7 @@ func startClient() {
 }
 ```
 
-## Create our (Javascript) Client side
+## Create our (Javascript browserify) Client side
 
 In this example, we make an exception and we include the browser-side as well, so you can have a small taste of it.
 

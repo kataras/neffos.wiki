@@ -56,6 +56,6 @@ func onSomething(c *neffos.NSConn, msg neffos.Message) error {
 }
 ```
 
-Read the [[Wait for response|The-Ask-method]] section for a more comprehensive usage of that kind of errors.
+Read the [[Wait for response|The-ask-method]] section for a more comprehensive usage of that kind of errors.
 
 Continue by reading about [[Namespaces]].
