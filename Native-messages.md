@@ -109,6 +109,8 @@ func runClient() {
         panic(err)
     }
 
+    // Connect does nothing in that case,
+    // it just returns a connection to work with its methods.
     c, err := client.Connect(ctx, "")
     if err != nil {
         panic(err)
