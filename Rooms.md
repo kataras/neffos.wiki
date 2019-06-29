@@ -26,3 +26,5 @@ room.Emit("event", body)
 ```go
 room.Leave(ctx)
 ```
+
+Continue by reading about [[Rooms]].
