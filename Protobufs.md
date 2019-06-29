@@ -38,7 +38,8 @@ This will create a `user_message.pb.go` which extends the data structure in prot
 ## Javascript support
 
 * https://github.com/protocolbuffers/protobuf/tree/master/js#commonjs-imports
-* https://github.com/protobufjs/protobuf.js#nodejs (with browserify, we use that in [./_examples/protobuf/browser](https://github.com/kataras/neffos/tree/master/_examples/protobuf/browser) example)
+* https://github.com/protobufjs/protobuf.js#nodejs (with browserify)
+    * We use that in [_examples/protobuf/browser](https://github.com/kataras/neffos/tree/master/_examples/protobuf/browser) repository example.
 * https://github.com/protobufjs/protobuf.js#browsers (alternative)
 
 ## Proto Marshal and Unmarshal 
