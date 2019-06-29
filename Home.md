@@ -15,3 +15,5 @@ This wiki is the main source of documentation for **developers** working with (o
 * [[Errors]]
 * [[Namespaces]]
 * [[Rooms]]
+* [[Encoding]]
+* [[Protobufs]]

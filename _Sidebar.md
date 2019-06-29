@@ -5,3 +5,5 @@
 * [[Errors]]
 * [[Namespaces]]
 * [[Rooms]]
+* [[Encoding]]
+* [[Protobufs]]
