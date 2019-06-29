@@ -56,4 +56,4 @@ func onSomething(c *neffos.NSConn, msg neffos.Message) error {
 }
 ```
 
-See the [[Wait for response|The-ask-method]] action for a more comprehensive usage of errors.
+See the [[Wait for response|The-Ask-method]] action for a more comprehensive usage of errors.

@@ -1,5 +1,5 @@
 * [[Installing neffos|Installation]]
 * [[Getting Started]]
 * [[Upgraders and Dialers|Upgraders-and-dialers]]
-* [[Wait for response|The-ask-method]]
+* [[Wait for response|The-Ask-method]]
 * [[Errors]]

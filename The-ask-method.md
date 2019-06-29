@@ -1,4 +1,4 @@
-As we've seen on the [[Getting Started]] section the client (or server) can block/wait and catch a response from the remote side anywhere in the application flow, instead of the asynchronous event callback API. The `NSConn.Ask` method does exactly that.
+As we've seen on a part of the [[Getting Started]] section the client (or server) can also block/wait and catch a response from the remote side anywhere in the application flow, you are not limited to the asynchronous event-driven API. Both methods and styles are used in a typical, common, application. The `NSConn.Ask` method does exactly that.
 
 In this section you will learn how to create a question-answer flow and how to manage incoming remote event errors, remember? Event callback can return an `error` too.
 
