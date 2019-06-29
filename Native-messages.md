@@ -100,7 +100,11 @@ It's also possible to create a go-client side using any third-party websocket li
 func runClient() {
     ctx := context.Background()
 
-    client, err := neffos.Dial(ctx, gorilla.DefaultDialer, "ws://localhost:8080/endpoint", events)
+    client, err := neffos.Dial(ctx,
+        gorilla.DefaultDialer,
+        "ws://localhost:8080/endpoint",
+        events)
+
     if err != nil {
         panic(err)
     }
