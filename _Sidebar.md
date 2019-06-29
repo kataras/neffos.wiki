@@ -7,4 +7,4 @@
 * [[Rooms]]
 * [[Encoding]]
 * [[Protobufs]]
-* [[Native Websocket Messages]|Native-messages]]
+* [[Native Websocket Messages|Native-messages]]

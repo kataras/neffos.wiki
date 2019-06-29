@@ -15,4 +15,4 @@ This wiki is the main source of documentation for **developers** working with (o
 * [[Rooms]]
 * [[Encoding]]
 * [[Protobufs]]
-* [[Native Websocket Messages]|Native-messages]]
+* [[Native Websocket Messages|Native-messages]]
