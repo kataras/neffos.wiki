@@ -11,5 +11,5 @@ This wiki is the main source of documentation for **developers** working with (o
 * [[Upgraders and Dialers|Upgraders-and-dialers]]
 * [[Wait for response|The-Ask-method]]
 * [[Errors]]
-* [[[Namespaces]]
+* [[Namespaces]]
 * [[Rooms]]

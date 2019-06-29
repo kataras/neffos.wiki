@@ -3,5 +3,5 @@
 * [[Upgraders and Dialers|Upgraders-and-dialers]]
 * [[Wait for response|The-Ask-method]]
 * [[Errors]]
-* [[[Namespaces]]
+* [[Namespaces]]
 * [[Rooms]]
