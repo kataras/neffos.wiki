@@ -11,6 +11,8 @@ The application is fairly simple, the client will provide a date `month-day-year
 Let's dive in by defining our server-side.
 
 ```go
+const namespace = "default"
+
 var errDayOff = errors.New("day off")
 
 func runServer() {
@@ -85,9 +87,9 @@ func runClient() {
         response, err := c.Ask(ctx, "workday", []byte(date))
         if err != nil {
             if err == errDayOff {
-            // >> 06-29-2019
-            // it's a day off!
-            fmt.Println("it's a day off!")
+                // >> 06-29-2019
+                // it's a day off!
+                fmt.Println("it's a day off!")
             } else {
                 // >> 13-29-2019
                 // error received: parsing time "13-29-2019": month out of range
