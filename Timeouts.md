@@ -54,7 +54,12 @@ websocketServer := neffos.New(gobwas.DefaultUpgrader, events)
 ```
 
 ```go
-websocketClient, err := neffos.Dial(ctx, gobwas.DefaultDialer, "ws://localhost:8080/echo", events)
+websocketClient, err := neffos.Dial(
+    context.Background(),
+    gobwas.DefaultDialer,
+    "ws://localhost:8080/echo",
+    events,
+)s
 ```
 
 Of cource you could provide those timeouts based on what `Upgrader` and `Dialer` implementations are being used on Server and Client respectfully, i.e the [gorilla](https://github.com/kataras/neffos/blob/59b8198b7dd028b9b34ec1f72ce9c09f9638a76a/gorilla/upgrader.go#L16)'s one has `ReadTimeout` and `WriteTimeout` optional fields that you can set on a custom `gorilla/websocket.Upgrader` structure but if you want a universal way to set your own timeouts in the connection handler level(namespaces, events) use the `neffos.WithTimeout` instead.
