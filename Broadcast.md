@@ -1,6 +1,6 @@
-Neffos has a different and much more efficient approach to broadcasting compared to alternatives that usually are hinder the whole connections list so new clients cannnot even connect if a message is broadcasting. Neffos broadcasting system does **not require blocking** and new connections can be connected or existing can be disconnected while a message is broadcasting.
+Neffos has an entirely different and much more efficient approach to broadcasting compared to alternatives that usually are hinder the whole connections list as a result not a single new client can connect or disconnect as long a message is broadcasting which it is unacceptable for high-scale systems. Neffos broadcasting system does **not require blocking**.
 
-As we've seen on the [[Getting Started]] section, a client cannot directly communicate with the rest of the clients, only through server they can communicate. Therefore the only broadcaster is the Server itself. To send a message to all connections we use the `Server#Broadcast(exceptConnID, neffos.Message{...})`.
+As we've seen on the [[Getting Started]] section, a client cannot directly communicate with the rest of the clients, they can communicate only through server. Therefore the only broadcaster is the Server itself. To send a message to all connections we use the `Server#Broadcast(exceptConnID, neffos.Message{...})`.
 
 ## Message broadcasting
 
