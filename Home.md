@@ -16,3 +16,4 @@ This wiki is the main source of documentation for **developers** working with (o
 * [[Encoding]]
 * [[Protobufs]]
 * [[Native Websocket Messages|Native-messages]]
+* [[Timeouts]]
