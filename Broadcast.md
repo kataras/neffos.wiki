@@ -63,7 +63,7 @@ websocketServer.Broadcast(nil, neffos.Message{
 })
 ```
 
-> The first parameter sets whether a message should be broadcasted to all **except this**, i.e `neffos.Exclude("connectionID")` or a `Connection instance`. So, if it's nil it broadcast to all connected connections based on their connected Namespace and Room (if any).
+> The first parameter sets whether a message should be broadcasted to all **except this**, i.e `neffos.Exclude("connectionID")` or a `Connection instance`. So, if it's nil it broadcasts to all connected connections based on their connected Namespace and Room (if any).
 
 Another way to send a message to a particular client when you have access to the connection is by its `Connection#Emit` or `Connection#Write`.
 
