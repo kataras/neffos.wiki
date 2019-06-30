@@ -5,6 +5,7 @@
 * [[Errors]]
 * [[Namespaces]]
 * [[Rooms]]
+* [[Broadcast]]
 * [[Encoding]]
 * [[Protobufs]]
 * [[Native Websocket Messages|Native-messages]]
