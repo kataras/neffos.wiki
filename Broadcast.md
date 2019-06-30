@@ -85,8 +85,8 @@ Except `Server#Broadcast` you can use the `Server#Do` method, **which blocks new
 ```go
 // Do loops through all connected connections and fires the "fn", with this method
 // callers can do whatever they want on a connection outside of a event's callback,
-// but make sure that these operations are not taking long time to complete because it delays the
-// new incoming connections.
+// but make sure that these operations are not taking long time to complete
+// because it delays the new incoming connections.
 // If "async" is true then this method does not block the flow of the program.
 Do(fn func(*Conn), async bool)
 ```
@@ -100,7 +100,8 @@ websocketServer.Do(func(c *neffos.Conn){
     c.Namespace("default").Disconnect(context.Background())
 }, false)
 
-log.Printf("all %d clients are forcely disconnected from 'default' namespace by the server.", websocketServer.GetTotalConnections())
+log.Printf("%d clients are forcely disconnected from 'default' namespace by the server.",
+    websocketServer.GetTotalConnections())
 ```
 
 > `Server#GetTotalConnections` method returns the total number of active client connections.
