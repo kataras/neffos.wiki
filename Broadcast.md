@@ -24,24 +24,13 @@ Now, as you can imagine we can pass any `neffos.Message` as an input argument to
 
 ```go
 type Message struct {
-    // The Namespace that this message sent to/received from.
     Namespace string
-    // The Room that this message sent to/received from.
     Room string
-    // The Event that this message sent to/received from.
     Event string
-    // The actual body of the incoming/outcoming data.
+
     Body []byte
-    // The Err contains any message's error, if any.
-    // Note that server-side and client-side connections can return an error instead of a message from each event callbacks,
-    // except the clients's force Disconnect which its local event doesn't matter when disconnected manually.
     Err error
 
-    // To is the connection ID of the receiver, used only when `Server#Broadcast` is called, indeed when we only need to send a message to a single connection.
-    // The Namespace, Room are still respected at all.
-    //
-    // However, sending messages to a group of connections is done by the `Room` field for groups inside a namespace or just `Namespace` field as usual.
-    // This field is not filled on sending/receiving.
     To string
 
     // [...]
