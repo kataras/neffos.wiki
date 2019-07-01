@@ -1,4 +1,4 @@
-Neffos supports any number of rooms under a connected namespace.
+Neffos supports unlimited number of rooms under a connected namespace.
 
 1. Each connection connected to a namespace can join to one or more rooms.
 2. Rooms are dynamic.

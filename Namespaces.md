@@ -1,6 +1,6 @@
 We've already seen how to declare and connect to namespaces but details were missing. In this section you will learn how to disallow a client from connecting to a namespace and what a namespace really is.
 
-Here is a list of what we mean with the word `Namespaces`.
+Here is a list of what we mean by the word `Namespaces`.
 
 1. Each connection can be connected to one or more namespaces.
 2. Namespaces should be static and should be declared in both server and client-side(clients can ignore some of the server's namespaces if not willing to connect to them).

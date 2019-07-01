@@ -45,7 +45,7 @@ To fire a particular remote event with a specific message body to a set of conne
 websocketServer.Broadcast(nil, neffos.Message{
     Namespace: "default", // <-
     Event: "toThatEvent", // <-
-    Room: "room1", // <-
+    Room: "room1",        // <-
     Body: []byte("the data"),
 })
 ```
@@ -59,13 +59,13 @@ websocketServer.Broadcast(nil, neffos.Message{
     Namespace: "default", // <-
     Event: "toThatEvent", // <-
     Body: []byte("the data"),
-    To: "X-User-1", // <-
+    To: "X-User-1",       // <-
 })
 ```
 
-> The first parameter sets whether a message should be broadcasted to all **except this**, i.e `neffos.Exclude("connectionID")` or a `Connection instance`. So, if it's nil it broadcasts to all connected connections based on their connected Namespace and Room (if any).
+> The first parameter sets whether a message should be broadcasted to all **except this**, i.e `neffos.Exclude("connectionID")` or a `Conn instance`. So, if it's nil it broadcasts to all connected connections based on their connected Namespace and Room (if any).
 
-Another way to send a message to a particular client when you have access to the connection is by its `Connection#Emit` or `Connection#Write`.
+Another way to send a message to a particular client when you have access to the connection is by its `Conn#Emit` or `Conn#Write`.
 
 ## Perform connection actions outside of events
 

@@ -4,7 +4,7 @@ Welcome to **neffos** - a lightweight real-time framework based on [WebSockets](
 
 This wiki is the main source of documentation for **developers** working with (or contributing to) the neffos project.
 
-## Table Of Contents
+## Table of Contents
 
 * [[Installing neffos|Installation]]
 * [[Getting Started]]
