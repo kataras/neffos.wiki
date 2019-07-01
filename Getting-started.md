@@ -178,6 +178,14 @@ func main() {
 }
 ```
 
+**Access the `http.Request` from Conn**:
+
+```go
+func(c *neffos.NSConn, msg neffos.Message) error {
+    req := c.Conn.Socket().Request()
+}
+```
+
 Otherwise install iris using the `go get -u github.com/kataras/iris` terminal command.
 Iris has its own adapter for neffos, it lives inside its `iris/websocket` sub-package, we need to import that as well.
 
@@ -194,6 +202,16 @@ func main() {
     app.Get("/echo", websocket.Handler(websocketServer))
 
     app.Run(iris.Addr(":8080"))
+}
+```
+
+**Access the `iris.Context` from Conn**:
+
+```go
+import "github.com/kataras/iris/websocket"
+
+func(c *neffos.NSConn, msg neffos.Message) error {
+    ctx := websocket.GetContext(c.Conn)
 }
 ```
 
