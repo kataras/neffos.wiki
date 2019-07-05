@@ -142,6 +142,12 @@ func startServer() {
         // alternatively you can add a `Namespace() string` to the serverConn struct
         // or leave it empty for empty namespace.
         SetNamespace("default").
+        // Optionally, sets read and write deadlines on the underlying network connection.
+        // After a read or write have timed out, the websocket connection is closed.
+        // For example:
+        // If a client or server didn't receive or sent something
+        // for 20 seconds this connection will be terminated.
+        SetTimeouts(20*time.Second, 20*time.Second).
         // This will convert the "OnChat" method to a "Chat" event instead.
         SetEventMatcher(neffos.EventTrimPrefixMatcher("On"))
 
