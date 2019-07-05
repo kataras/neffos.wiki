@@ -89,6 +89,69 @@ var events = neffos.Namespaces{
 }
 ```
 
+### Using a struct value
+
+You can also register events based on a Go structure using the `NewStruct` function which returns a compatible `neffos.ConnHandler`. Like the `neffos.Namespaces`, `neffos.Events` and `neffos.WithTimeout` can be passed on `New` and `Dial` package-level functions.
+
+Example Code:
+
+Please read the _comments_.
+
+```go
+type serverConn struct {
+    // Dynamic field, a new "serverConn" instance is
+    // created on each event callback firing.
+    Conn *neffos.NSConn
+    // A static field is allowed, if filled before server ran then
+    // is set on each new "serverConn" instance.
+    SuffixResponse string
+}
+
+func (c *serverConn) OnChat(msg neffos.Message) error {
+    c.Conn.Emit("ChatResponse", append(msg.Body, []byte(c.SuffixResponse)...))
+    return nil
+}
+
+type clientConn struct {
+    Conn *neffos.NSConn
+}
+
+func (s *clientConn) ChatResponse(msg neffos.Message) error {
+    log.Printf("Echo back from server: %s", string(msg.Body))
+    return nil
+}
+```
+
+```go
+func startServer() {
+    controller := new(serverConn)
+    controller.SuffixResponse = " Static Response Suffix for shake of the example"
+
+    // This will convert a structure to neffos.Namespaces based on the struct's methods.
+    // The methods can be func(msg neffos.Message) error if
+    // the structure contains a *neffos.NSConn field,
+    // otherwise they should be like any event callback:
+    // func(nsConn *neffos.NSConn, msg neffos.Message) error.
+    // If contains a field of type *neffos.NSConn then on each event callback
+    // a new controller is created
+    // and static fields(if any) are set on runtime with the NSConn itself.
+    // If it's a static controller (does not contain a NSConn field)
+    // then it just registers its functions as regular events without performance cost.
+    events := neffos.NewStruct(controller).
+        // This sets for the "default" namespace,
+        // alternatively you can add a `Namespace() string` to the serverConn struct
+        // or leave it empty for empty namespace.
+        SetNamespace("default").
+        // This will convert the "OnChat" method to a "Chat" event instead.
+        SetEventMatcher(neffos.EventTrimPrefixMatcher("On"))
+
+    websocketServer := neffos.New(gobwas.DefaultUpgrader, events)
+
+    log.Println("Listening on: ws://localhost:8080\nPress CTRL/CMD+C to interrupt.")
+    log.Fatal(http.ListenAndServe(":8080", websocketServer))
+}
+```
+
 ## Create the Client
 
 A neffos (Go) client expects a compatible `neffos.Dialer` to dial the neffos websocket server.
