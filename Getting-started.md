@@ -100,7 +100,7 @@ Please read the _comments_.
 ```go
 type serverConn struct {
     // Dynamic field, a new "serverConn" instance is
-    // created on each event callback firing.
+    // created on each new connection to this namespace.
     Conn *neffos.NSConn
     // A static field is allowed, if filled before server ran then
     // is set on each new "serverConn" instance.
@@ -132,8 +132,8 @@ func startServer() {
     // the structure contains a *neffos.NSConn field,
     // otherwise they should be like any event callback:
     // func(nsConn *neffos.NSConn, msg neffos.Message) error.
-    // If contains a field of type *neffos.NSConn then on each event callback
-    // a new controller is created
+    // If contains a field of type *neffos.NSConn then a new controller is
+    // created on each new connection to this namespace
     // and static fields(if any) are set on runtime with the NSConn itself.
     // If it's a static controller (does not contain a NSConn field)
     // then it just registers its functions as regular events without performance cost.
