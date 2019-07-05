@@ -262,6 +262,21 @@ import (
 func main() {
     // [websocketServer := neffos.New...]
     app := iris.New()
+
+    //
+    // You can either use the websocketServer.IDGenerator:
+    // (http.ResponseWriter, *http.Request) string
+    // as expected.
+    //
+    // However, if you want to use a specific Iris one:
+    // func(ctx iris.Context) string
+    // set it as a second input argument on the `websocket.Handler` func.
+    // irisIDGenenerator = func(ctx iris.Context) string {
+    //    return ctx.GetHeader("X-Username")
+    // }
+    // websocket.Handler(websocketServer, irisIDGenerator)
+    //
+
     app.Get("/echo", websocket.Handler(websocketServer))
 
     app.Run(iris.Addr(":8080"))
