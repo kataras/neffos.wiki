@@ -7,7 +7,7 @@ Made after a user feature request[*](https://github.com/kataras/neffos/issues/3)
 3. [Add nats StackExchange and scale-out example](https://github.com/kataras/neffos/commit/71e5a09d0259bb81a596689aa6b465e377311c26)
 4. [Add nats support for the new Server.Ask method](https://github.com/kataras/neffos/commit/8a180aaefd6fc330389781e1f015be63e6ea43f7)
 5. [Add redis support for the new Server.Ask method](https://github.com/kataras/neffos/commit/9cdddc462c27cdbd6477c3763765755d43587968)
-
+6. [Export nats subject prefix](https://github.com/kataras/neffos/commit/6b65bc4914fe654a648e8081fedc3ac4518be635)
 
 Scaling out a neffos app can be achieved by adding just three extra lines of code(!)
 
@@ -29,4 +29,4 @@ Use this feature when you have multiple neffos servers hosted independently for 
 **Next steps**
 
 * [[Scale out using Redis]]
-* [[Scale-out using Nats]]
+* [[Scale out using Nats]]

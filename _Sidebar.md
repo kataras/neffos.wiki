@@ -11,3 +11,5 @@
 * [[Native Websocket Messages|Native-messages]]
 * [[Timeouts]]
 * [[Scale out]]
+    * [[Scale out using Redis]]
+    * [[Scale out using Nats]]
