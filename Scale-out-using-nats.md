@@ -7,7 +7,7 @@ This section explains aspects of setting up a Nats server for scaling out.
 
 ## Use
 
-The first and only required input argument is the URLconnection string to the nats server(s). Servers addresses are separated by comma `,`. If it's empty then it defaults to `"nats://127.0.0.1:4222"`.
+The first and only required input argument is the URL connection string of the nats server(s). Servers addresses are separated by comma `,`. If it's empty then it defaults to `"nats://127.0.0.1:4222"`.
 
 The second one is optional and can be used to register various nats client options, such as authentication, see the [available nats.go options](https://github.com/nats-io/nats.go/blob/6eb6122d3827c87e99b9a095ef3667d5aedf3b37/nats.go#L545-L875).
 
