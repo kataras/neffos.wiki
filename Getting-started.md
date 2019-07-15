@@ -81,6 +81,14 @@ c.Conn.Write(neffos.Message{Namespace: "v1", Event: "echo", Body: newBody})
 
 Callbacks are registered via the `Namespaces & Events` event-driven API. Let's add an `"echo"` event on a namespace called `"v1"`. Note that `Events` can be registered without a namespace as well but it's highly recommented that you put them under a non-empty namespace for future maintainability.
 
+
+```go
+events := make(neffos.Namespaces)
+events.On("v1", "echo", onEcho)
+```
+
+**OR**
+
 ```go
 var events = neffos.Namespaces{
     "v1": neffos.Events{

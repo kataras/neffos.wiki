@@ -156,7 +156,7 @@ Example Client Event:
 
 ```go
 response, err := websocketServer.Ask(context.TODO(), neffos.Message{
-    // To:        toConnID,
+    // To:     toConnID,
     Namespace: namespace,
     Event:     "onAsk",
     Body:      []byte("how are you?"),
