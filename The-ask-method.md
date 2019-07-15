@@ -1,4 +1,10 @@
-As we've seen on a part of the [[Getting Started]] section the client (or server) can also block/wait and catch a response from the remote side anywhere in the application flow, you are not limited to the asynchronous event-driven API. Both methods and styles are used in a typical, common, application. The `NSConn.Ask` method does exactly that.
+As we've seen on a part of the [[Getting Started]] section the client (or server) can also block/wait and catch a response from the remote side anywhere in the application flow, you are not limited to the asynchronous event-driven API. Both methods and styles are used in a typical, common, application.
+
+## The Conn Ask
+
+Use this method when you have access to the connection value that you want to ask for.
+
+The `Conn.Ask` and `NSConn.Ask` method does exactly that.
 
 In this section you will learn how to create a question-answer flow and how to manage incoming remote event errors, remember? Event callback can return an `error` too.
 
@@ -106,7 +112,6 @@ func runClient() {
 }
 ```
 
-
 Note that the error managment works the same way with the event-driven API too. Instead of `response, [err] := c.Ask(...)` the `err` error is stored at the incoming `Message.Err` field, a quick view:
 
 ```go
@@ -120,3 +125,45 @@ func onSomething(c *neffos.NSConn, msg neffos.Message) error {
 ```
 
 Read more at [[Errors]] section.
+
+## The Server Ask
+
+Use this method when you:
+
+* do NOT have access to the connection value that you want to ask for or
+* want to wait for a reply from a client that may be served by other neffos server (when your app is [scaled-out](Scale-out)).
+
+The `Server.Ask` method is like `Server.Broadcast` but it blocks until response,
+from a specific connection (when `"msg.To"` is filled) or
+from the first connection which will reply to this `"msg"`.
+
+1. Accepts a context for deadline as its first input argument.
+2. The second argument is the request message which should be sent to a specific namespace:event like the `Conn/NSConn.Ask`.
+
+```go
+Ask(ctx context.Context, msg Message) (Message, error)
+```
+
+Example Client Event:
+
+```go
+"onAsk": func(c *neffos.NSConn, msg neffos.Message) error {
+    return neffos.Reply([]byte("I am fine"))
+}
+```
+
+**Usage**
+
+```go
+response, err := server.Ask(context.TODO(), neffos.Message{
+    // To:        toConnID,
+    Namespace: namespace,
+    Event:     "onAsk",
+    Body:      []byte("how are you?"),
+})
+if err != nil {
+    // [handle err...]
+}
+```
+
+response.Body would be `[]byte("I am fine")`.
