@@ -4,7 +4,7 @@ As we've seen on a part of the [[Getting Started]] section the client (or server
 
 Use this method when you have access to the connection value that you want to ask for.
 
-The `Conn.Ask` and `NSConn.Ask` method does exactly that.
+The `Conn.Ask` and `NSConn.Ask` methods do exactly that.
 
 In this section you will learn how to create a question-answer flow and how to manage incoming remote event errors, remember? Event callback can return an `error` too.
 
@@ -155,7 +155,7 @@ Example Client Event:
 **Usage**
 
 ```go
-response, err := server.Ask(context.TODO(), neffos.Message{
+response, err := websocketServer.Ask(context.TODO(), neffos.Message{
     // To:        toConnID,
     Namespace: namespace,
     Event:     "onAsk",
