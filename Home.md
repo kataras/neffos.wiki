@@ -18,6 +18,7 @@ This wiki is the main source of documentation for **developers** working with (o
 * [[Protobufs]]
 * [[Native Websocket Messages|Native-messages]]
 * [[Timeouts]]
+* [[Authentication]]
 * [[Scale out]]
     * [[Scale out using Redis]]
     * [[Scale out using Nats]]
