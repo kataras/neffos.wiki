@@ -26,7 +26,7 @@ http.ListenAndServe(":8080", router)
 
 The second one is simple too, we just move the authentication process to the `Server.OnConnect` instead. You can get the original `http.Request` by `Conn.Socket().Request()`.
 
-Remember, if a `Server.OnConnect` event returns a non-nil error then the server will immediately closes the connection before everything else. The client-side will receive this error through its `err := neffos.Dial(...)`.
+Remember, if a `Server.OnConnect` event returns a non-nil error then the server immediately closes the connection before everything else. The client-side will receive this error through its `client, err := neffos.Dial(...)` for Go client and `catch` callback of the javascript's `neffos.dial(...)` function(see below).
 
 ```go
 // [websocketServer := neffos.New...]
@@ -45,9 +45,10 @@ websocketServer.OnConnect = func(c *neffos.Conn) error {
 ```
 
 ```go
-// [c, err := neffos.Dial...]
+// [client, err := neffos.Dial...]
 if err != nil {
-    err.Error() == "not authenticated"
+    // err.Error() == "not authenticated"
+    // [handle unauthenticated error...]
 }
 ```
 
@@ -85,8 +86,20 @@ j := jwt.New(jwt.Config{
 **3.** To register it before websocket upgrade process, you simply prepend the jwt `j` middleware to the registered websocket endpoint route, before the `websocket.Handler(websocketServer)`.
 
 ```go
-// [websocketServer := neffos.New....]
-app.Get("/echo", j.Serve, websocket.Handler(websocketServer))
+import (
+    "github.com/kataras/iris"
+    "github.com/kataras/iris/websocket"
+    "github.com/kataras/neffos"
+
+    "github.com/iris-contrib/middleware/jwt"
+)
+
+func main(){
+    app := iris.New()
+    // [websocketServer := neffos.New....]
+    app.Get("/echo", j.Serve, websocket.Handler(websocketServer))
+    app.Run(iris.Addr(":8080"))
+}
 ```
 
 **3.1.** To register it on an event you can use jwt middleware's `CheckJWT(iris.Context) error` method and return any error to the event callback.
@@ -130,7 +143,7 @@ func (nsConn *neffos.NSConn, msg neffos.Message) error {
 }
 ```
 
-**5.** And the client-side, at this case a browser, might look something like this.
+**5.** And the client-side, at this case a browser, might look something like that.
 
 ```js
 var token = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIx"+
