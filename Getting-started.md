@@ -401,3 +401,54 @@ $ go run echo.go server
 $ go run echo.go client
 > 2019/06/29 02:25:34 echo back: Greetings!
 ```
+
+The Javascript [library](https://github.com/kataras/neffos.js) is aligned with the Go's client methods.
+
+**1.** Import the `neffos.js` library, as module:
+
+```js
+const neffos = require('neffos.js');
+```
+
+Or in a script HTML tag:
+
+```html
+<script src="https://cdn.jsdelivr.net/npm/neffos.js@latest/dist/neffos.min.js"></script>
+```
+
+**2.** For example, to register events and dial:
+
+```js
+var events = new Object();
+events.echo = function (nsConn, msg) { // "chat" event.
+    window.alert(msg.Body);
+}
+
+neffos.dial("/echo", { v1: events });
+```
+
+_OR_
+
+```js
+neffos.dial("/echo", { v1: {
+    echo: function (nsConn, msg) { /* [...] */ }
+}});
+```
+
+A javascript equivalent client looks like that.
+
+```js
+try {
+    const conn = await neffos.dial("/echo", { v1: {
+        echo: function(nsConn, msg) {
+            window.alert(msg.Body);
+        }
+    }});
+
+    const nsConn = await conn.connect("v1");
+    nsConn.emit("echo", "Greetings!");
+
+} catch (err) {
+    console.log(err);
+}
+```
