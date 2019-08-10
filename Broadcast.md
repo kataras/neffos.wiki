@@ -67,6 +67,8 @@ websocketServer.Broadcast(nil, neffos.Message{
 
 Another way to send a message to a particular client when you have access to the connection is by its `Conn#Emit` or `Conn#Write`.
 
+There is a `Server.SyncBroadcaster` option field. If set to true, changes the default behavior and synchronizes `Server.Broadcast` calls when `Server.StackExchange` is nil (or `Server.UseStackExchange` is not used). When [[StackExchange|scale-out]] is used then this field is ignored, published messages are correctly handled by Redis or Nats.
+
 ## Perform connection actions outside of events
 
 Except `Server#Broadcast` you can use the `Server#Do` method, **which blocks new connections**, to execute actions on connections from the server side.
@@ -106,3 +108,5 @@ websocketServer.Do(func(c *neffos.Conn){
 
 log.Println("all clients are terminated by the server.")
 ```
+
+
