@@ -59,7 +59,7 @@ Finally, let's continue with a more real-world example using JWT and Iris. Iris 
 ```sh
 $ go get github.com/iris-contrib/middleware/jwt
 # and if you don't have Iris installed yet:
-$ go get github.com/kataras/iris@v11.2.0 
+$ go get github.com/kataras/iris/v12@latest
 ```
 
 **2.** This example extracts the token through a `"token"` url parameter. Authenticated clients should be designed to set that with a signed token. This middleware has two methods, the first one is the `Serve` method - it is an `iris.Handler` and the second one is the `CheckJWT(iris.Context) bool`.
@@ -87,8 +87,8 @@ j := jwt.New(jwt.Config{
 
 ```go
 import (
-    "github.com/kataras/iris"
-    "github.com/kataras/iris/websocket"
+    "github.com/kataras/iris/v12"
+    "github.com/kataras/iris/v12/websocket"
     "github.com/kataras/neffos"
 
     "github.com/iris-contrib/middleware/jwt"

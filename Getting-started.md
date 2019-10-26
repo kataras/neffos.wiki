@@ -263,14 +263,14 @@ func(c *neffos.NSConn, msg neffos.Message) error {
 }
 ```
 
-Otherwise install iris using the `go get -u github.com/kataras/iris` terminal command.
+Otherwise install iris using the `go get -u github.com/kataras/iris/v12@latest` terminal command.
 Iris has its own adapter for neffos, it lives inside its `iris/websocket` sub-package, we need to import that as well.
 
 ```go
 import (
     // [...]
-    "github.com/kataras/iris"
-    "github.com/kataras/iris/websocket"
+    "github.com/kataras/iris/v12"
+    "github.com/kataras/iris/v12/websocket"
 )
 
 func main() {
