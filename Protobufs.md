@@ -55,7 +55,7 @@ body, err := proto.Marshal(userMsg)
 if err != nil {
     // [handle err...]
 }
-c.Emit("chat", body)
+c.EmitBinary("chat", body)
 ```
 
 ```go
