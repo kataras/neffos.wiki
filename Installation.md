@@ -3,7 +3,7 @@ Neffos is a cross-platform package.
 The only requirement is the [Go Programming Language](https://golang.org/dl), version 1.12 and above.
 
 ```bash
-$ go get github.com/kataras/neffos@v0.0.10
+$ go get github.com/kataras/neffos@v0.0.12
 ```
 
 Or inside your `go.mod` file:
@@ -11,10 +11,10 @@ Or inside your `go.mod` file:
 ```bash
 module your_project_name
 
-go 1.12
+go 1.13
 
 require (
-    github.com/kataras/neffos v0.0.10
+    github.com/kataras/neffos v0.0.12
 )
 ```
 
