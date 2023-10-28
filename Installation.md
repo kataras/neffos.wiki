@@ -1,6 +1,6 @@
 Neffos is a cross-platform package.
 
-The only requirement is the [Go Programming Language](https://golang.org/dl), version 1.13 and above.
+The only requirement is the [Go Programming Language](https://golang.org/dl), version 1.21 and above.
 
 ```bash
 $ go get github.com/kataras/neffos@latest
@@ -11,10 +11,10 @@ Or inside your `go.mod` file:
 ```bash
 module your_project_name
 
-go 1.13
+go 1.21
 
 require (
-    github.com/kataras/neffos v0.0.14
+    github.com/kataras/neffos v0.0.22
 )
 ```
 
@@ -23,7 +23,7 @@ require (
 If you get a network error during installation please make sure you set a valid [GOPROXY environment variable](https://github.com/golang/go/wiki/Modules#are-there-always-on-module-repositories-and-enterprise-proxies).
 
 ```sh
-go env -w GOPROXY=https://goproxy.cn,https://gocenter.io,https://goproxy.io,direct
+go env -w GOPROXY=direct
 ```
 
 ## How to update
