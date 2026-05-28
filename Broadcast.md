@@ -1,112 +1,141 @@
-Neffos has an entirely different and much more efficient approach to broadcasting compared to alternatives that usually are hinder the whole connections list as a result not a single new client can connect or disconnect as long a message is broadcasting which it is unacceptable for high-scale systems. Neffos broadcasting system does **not require blocking**.
+## When to use this page
 
-As we've seen on the [[Getting Started]] section, a client cannot directly communicate with the rest of the clients, they can communicate only through server. Therefore the only broadcaster is the Server itself. To send a message to all connections we use the `Server#Broadcast(exceptConnID, neffos.Message{...})`.
+- You want to send a message to every connection on the server.
+- You want to send a message to a subset (a room, a namespace, or "every client except the sender").
+- You want to send a message to a specific connection by ID.
 
-## Message broadcasting
+Neffos broadcasting is non-blocking by default: a slow client never holds up new connections or other broadcasts. This is a significant departure from naive "iterate the connection list under a lock" schemes.
 
-When we want to **broadcast an incoming message except the client who sent this message** through an event we use the following snippet:
+## The big picture
 
+A client never talks directly to another client. All traffic goes through the server, so the server is the only broadcaster. Two layers of helpers:
+
+| API | Use when |
+|-----|---------|
+| `NSConn.Broadcast(...)` / `NSConn.BroadcastOthers(...)` | You are inside an event callback and have the `NSConn`. Most common. |
+| `Server.Broadcast(exceptSender, msgs...)` | You don't have an `NSConn` — for example, in an HTTP handler that fires a notification, or in a background goroutine. |
+
+## Broadcasting from inside an event callback
+
+The recommended path. The new helpers in `NSConn` (`Broadcast` and `BroadcastOthers`) replace the older `c.Conn.Server().Broadcast(c, msg)` chain:
 
 ```go
-neffos.Events {
-    "onSomething": func(c *neffos.NSConn, msg neffos.Message) error {
-        if !c.Conn.IsClient() {
-            c.Conn.Server().Broadcast(c, msg)
-            return nil
-        }
-
-        // [...]
+neffos.Events{
+    "chat": func(c *neffos.NSConn, msg neffos.Message) error {
+        // Echo the message to everyone EXCEPT the sender.
+        c.BroadcastOthers(msg)
+        return nil
     },
 }
 ```
 
-Now, as you can imagine we can pass any `neffos.Message` as an input argument to the `Server#Broadcast` method. The Message data structure looks like this:
+`Broadcast` sends to everyone including the sender; `BroadcastOthers` excludes the current connection. Both are server-side only — calling them on a client-side `NSConn` panics with a nil-pointer dereference.
+
+## Broadcasting from outside an event (`Server.Broadcast`)
+
+When you don't have an `NSConn` (background job, HTTP handler, signal handler), use `Server.Broadcast`:
 
 ```go
-type Message struct {
-    Namespace string
-    Room string
-    Event string
-
-    Body []byte
-    Err error
-
-    To string
-
-    // [...]
-}
-```
-
-To fire a particular remote event with a specific message body to a set of connections that are joined to a particular room inside a "default" namespace:
-
-```go
-// [websocketServer := neffos.New...]
+// websocketServer := neffos.New(...)
 
 websocketServer.Broadcast(nil, neffos.Message{
-    Namespace: "default", // <-
-    Event: "toThatEvent", // <-
-    Room: "room1",        // <-
-    Body: []byte("the data"),
+    Namespace: "default",
+    Event:     "system.notice",
+    Body:      []byte("scheduled maintenance in 5 minutes"),
 })
 ```
 
-Let's see how we can broadcast a message to a **specific connection**. To send a message to a specific connection you need to know its ID and set it to the `Message.To` field, let's assume that ID is `"X-User-1"`.
+The first parameter is the `exceptSender`. Pass `nil` to broadcast to everyone, or any value that satisfies `fmt.Stringer`:
+
+- `*neffos.Conn` (the sender's connection)
+- `*neffos.NSConn` (the sender's namespaced connection)
+- `*neffos.Room` (the sender's room)
+- `neffos.Exclude("connection-id")` if you only have the string ID
+
+## Targeting a specific connection (`Message.To`)
+
+To send a message to one connection by ID, fill `Message.To`:
 
 ```go
-// [websocketServer := neffos.New...]
-
 websocketServer.Broadcast(nil, neffos.Message{
-    Namespace: "default", // <-
-    Event: "toThatEvent", // <-
-    Body: []byte("the data"),
-    To: "X-User-1",       // <-
+    Namespace: "default",
+    Event:     "notification",
+    Body:      []byte("you've got mail"),
+    To:        "user-42",
 })
 ```
 
-> The first parameter sets whether a message should be broadcasted to all **except this**, i.e `neffos.Exclude("connectionID")` or a `Conn instance`. So, if it's nil it broadcasts to all connected connections based on their connected Namespace and Room (if any).
+The `Namespace` and `Room` checks still apply: the target connection must be connected to the namespace (and joined to the room, if `Room` is set).
 
-Another way to send a message to a particular client when you have access to the connection is by its `Conn#Emit` or `Conn#Write`.
+## Targeting a room
 
-There is a `Server.SyncBroadcaster` option field. If set to true, changes the default behavior and synchronizes `Server.Broadcast` calls when `Server.StackExchange` is nil (or `Server.UseStackExchange` is not used). When [[StackExchange|scale-out]] is used then this field is ignored, published messages are correctly handled by Redis or Nats.
-
-## Perform connection actions outside of events
-
-Except `Server#Broadcast` you can use the `Server#Do` method, **which blocks new connections**, to execute actions on connections from the server side.
+Fill `Message.Room` to deliver to every connection joined to that room within the namespace:
 
 ```go
-// Do loops through all connected connections and fires the "fn", with this method
-// callers can do whatever they want on a connection outside of a event's callback,
-// but make sure that these operations are not taking long time to complete
-// because it delays the new incoming connections.
-// If "async" is true then this method does not block the flow of the program.
-Do(fn func(*Conn), async bool)
+websocketServer.Broadcast(nil, neffos.Message{
+    Namespace: "default",
+    Room:      "lobby",
+    Event:     "chat",
+    Body:      []byte("welcome!"),
+})
 ```
 
-For example to force-disconnect all clients from a namespace outside of an event callback you can use the following code:
+When called from an event callback, the `NSConn` helpers stay shorter:
 
 ```go
-// [websocketServer := neffos.New...]
+c.BroadcastOthers(neffos.Message{
+    Room:  "lobby",
+    Event: "chat",
+    Body:  []byte("welcome!"),
+})
+```
 
-websocketServer.Do(func(c *neffos.Conn){
+(`Namespace` is filled automatically from the `NSConn`.)
+
+## Delivery semantics
+
+- **At-most-once.** If a connection's outbox is saturated or the connection is mid-close, that connection silently drops the message. There is no per-message ack. If you need delivery confirmation, use [[The ask method|The-ask-method]] instead.
+- **Non-blocking.** `Server.Broadcast` returns immediately. Slow consumers never block accepts or other broadcasts.
+- **Order is per-receiver, not global.** Two `Broadcast` calls A then B will each arrive at each receiver in order A→B, but two receivers may see them at different times.
+
+## Ordering trade-off: `Server.SyncBroadcaster`
+
+If you need strict ordering at the cost of throughput (no in-flight overlap), set `Server.SyncBroadcaster = true` before clients connect:
+
+```go
+ws := neffos.New(upgrader, handler)
+ws.SyncBroadcaster = true
+```
+
+When a `StackExchange` is configured (Redis / NATS) this flag is ignored — the backend already serializes order.
+
+## Running code on every connection (`Server.Do`)
+
+`Broadcast` only sends messages. To run arbitrary code on every connection (close them, increment counters, gather state), use `Server.Do`:
+
+```go
+// Force-disconnect everyone from the "default" namespace.
+websocketServer.Do(func(c *neffos.Conn) {
     c.Namespace("default").Disconnect(context.Background())
 }, false)
 
-log.Printf("%d clients are forcely disconnected from 'default' namespace by the server.",
-    websocketServer.GetTotalConnections())
+log.Printf("%d clients disconnected", websocketServer.GetTotalConnections())
 ```
 
-> `Server#GetTotalConnections` method returns the total number of active client connections.
+> `Server.GetTotalConnections()` is an atomic read and cheap.
 
-Or to force-close the connections entirely:
+Or to terminate every connection entirely:
 
 ```go
-// [websocketServer := neffos.New...]
-
-websocketServer.Do(func(c *neffos.Conn){
+websocketServer.Do(func(c *neffos.Conn) {
     c.Close()
 }, false)
-
-log.Println("all clients are terminated by the server.")
 ```
 
+**Important:** `Server.Do` runs on the server's dispatch goroutine. Long work inside `fn` delays accepting new connections and processing disconnects. Pass `async = true` if you need fire-and-forget.
 
+## See also
+
+- [[Namespaces|Namespaces]] and [[Rooms|Rooms]] — to scope your broadcasts
+- [[The ask method|The-ask-method]] — when you need a reply
+- [[Scale out|Scale-out]] — broadcasting across multiple neffos instances

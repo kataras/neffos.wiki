@@ -1,14 +1,22 @@
-Neffos is a cross-platform package.
+## When to use this page
 
-The only requirement is the [Go Programming Language](https://golang.org/dl), version 1.21 and above.
+- First time setting up neffos in a Go project.
+- Upgrading to a newer release.
+
+## Requirements
+
+- Go 1.21 or newer. (Current development targets Go 1.26 — see `go.mod`.)
+- One of the supported WebSocket adapters (gorilla or gobwas) — both are pulled in transitively, you don't install them separately.
+
+## Install
 
 ```bash
-$ go get github.com/kataras/neffos@latest
+go get github.com/kataras/neffos@latest
 ```
 
-Or inside your `go.mod` file:
+Or pin in your `go.mod`:
 
-```bash
+```go
 module your_project_name
 
 go 1.21
@@ -18,20 +26,51 @@ require (
 )
 ```
 
+> If you're starting a new project, prefer `@latest`. Pin a specific version once you ship to production.
+
+Verify the install with a one-liner:
+
+```go
+package main
+
+import (
+    "fmt"
+    _ "github.com/kataras/neffos"
+)
+
+func main() { fmt.Println("neffos installed") }
+```
+
 ## Troubleshooting
 
-If you get a network error during installation please make sure you set a valid [GOPROXY environment variable](https://github.com/golang/go/wiki/Modules#are-there-always-on-module-repositories-and-enterprise-proxies).
+Network errors during `go get` usually mean GOPROXY is misconfigured. Reset to the default:
 
-```sh
-go env -w GOPROXY=direct
+```bash
+go env -w GOPROXY=https://proxy.golang.org,direct
 ```
+
+If you're behind a corporate proxy, replace `https://proxy.golang.org` with your internal Go module proxy.
 
 ## How to update
 
-Here is the go-get command to get the latest and greatest neffos version. Master branch is usually stable enough.
-
 ```bash
-$ go get github.com/kataras/neffos@master
+go get -u github.com/kataras/neffos@latest
 ```
 
-Continue by reading our [[Getting Started]] tutorial.
+Prefer tagged releases for production. The `master` branch is usually stable but may include unreleased changes — use it only when you need a specific unreleased fix.
+
+## Browser / Node.js client
+
+For the JavaScript/TypeScript client, see [neffos.js](https://github.com/kataras/neffos.js):
+
+```sh
+npm install neffos.js
+```
+
+Types are bundled — no separate `@types/*` install required.
+
+## See also
+
+- [[Getting Started]] — the first runnable example
+- [[Examples]] — catalog of complete example apps
+- [[Architecture]] — what's under the hood once neffos is in

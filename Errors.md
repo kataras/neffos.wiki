@@ -1,61 +1,115 @@
+## When to use this page
 
-Neffos separates a body from an error on its send and receive process. When Emit or Reply the other side's `neffos.Message.Body` is filled with the provided data but if an event callback returns a non-nil error then the incoming `neffos.Message.Err` is set to a standard go `error` filled with the remote side's error text. However, depending on the application requirements, you may want to specify and give more meaning to those errors, i.e be able to compare them with local events like you do with `io.EOF` which may be returned from an `io.Reader`.
+- You want a remote error returned from an event callback to compare equal to your local error variable.
+- You need to gracefully handle "the other side closed the connection" vs "the other side returned a domain error".
+- You want a dynamic error type whose text changes at runtime to still match across the wire.
 
-To support meaningful errors **in the same application**, each side that needs to compare local errors with remote ones, must mark them as "known" errors via the package-level `RegisterKnownError(err error)` function. All known errors will under-the-hoods be compared with an incoming error text and if match then this error is set to the `neffos.Message.Err` field, therefore the caller can directly compare between `knwonError == msg.Err`. For dynamic error (that its `Error() string` can differ based on a runtime condition) the `RegisterKnownError` handles a special case of error contains a `ResolveError(errorText string) bool` method.
+## How neffos separates errors from bodies
 
-Given the following sample:
+When an event callback returns a non-nil `error`, neffos transmits the error's text as the `Message.Err` field on the other side (instead of `Message.Body`). On the receiving side you get back a plain `errors.New(text)` by default — comparable by text only.
+
+To get sentinel-style equality (`err == MyError` or `errors.Is(err, MyError)`), register the error as "known" on both sides via `neffos.RegisterKnownError`.
+
+## Standard known errors
+
+These errors are pre-registered. You can compare incoming `Message.Err` against them directly:
+
+| Error | Meaning |
+|-------|---------|
+| `neffos.ErrBadNamespace` | The other side does not declare the namespace you tried to connect to / send to. |
+| `neffos.ErrBadRoom` | Attempted to leave a room that was never joined. |
+| `neffos.ErrWrite` | The underlying connection is closed (write failed). |
+| `neffos.ErrInvalidPayload` | Received a message that does not match the neffos wire format. |
+
+Helpers for higher-level error categorization:
+
+| Function | Returns true when |
+|----------|-------------------|
+| `neffos.IsCloseError(err)` | The remote side closed the connection (normal or forced). |
+| `neffos.IsDisconnectError(err)` | The error is a close OR a timeout. |
+| `neffos.IsTimeoutError(err)` | The error came from a read/write deadline. |
+| `neffos.IsTryingToReconnect(err)` | Returned by `Upgrade` when a client is mid-reconnection (not a real failure). |
+
+`neffos.CloseError{Code, error}` is a value you can **return from an event callback** to force-close the remote connection with a specific WebSocket close code.
+
+## Registering a custom known error
+
+Define the error once in a shared package and register it before any `New`/`Dial`:
 
 ```go
 // myapp/shared/errors.go
-import "errors"
-import "github.com/kataras/neffos"
+package shared
 
-var MyError = errors.New("my error")
+import (
+    "errors"
+    "github.com/kataras/neffos"
+)
+
+var ErrInvalidUser = errors.New("invalid user")
 
 func init() {
-    // Now the 'MyError' can be compared against
-    // a server or client side's incoming Message.Err field.
-    neffos.RegisterKnownError(MyError)
+    // After registration, ErrInvalidUser is byte-for-byte the SAME error value
+    // that the other side sees in msg.Err.
+    neffos.RegisterKnownError(ErrInvalidUser)
 }
 ```
 
-```go
-// myapp/server/server.go
-import "myapp/shared"
-import "github.com/kataras/neffos"
+> `RegisterKnownError` mutates a package-level slice. Call it from `init()` (or otherwise before any `New`/`Dial`); concurrent calls with active connections are not safe.
 
+Server side returns the error from an event:
+
+```go
 func onSomething(c *neffos.NSConn, msg neffos.Message) error {
     if somethingBad {
-        // send the MyError as a response
-        // of this namespace's event to the client side.
-        return shared.MyError
+        return shared.ErrInvalidUser
     }
-
-    // [...]
     return nil
 }
 ```
+
+Client side compares against the same value:
 
 ```go
-// myapp/client/client.go
-import "myapp/shared"
-import "github.com/kataras/neffos"
-
 func onSomething(c *neffos.NSConn, msg neffos.Message) error {
-    if msg.Err != nil {
-        if msg.Err == shared.MyError {
-            // [handle MyError coming from server to client...]
-        }
-
-        // [handle other error...]
+    switch {
+    case errors.Is(msg.Err, shared.ErrInvalidUser):
+        // handle the domain error
+    case msg.Err != nil:
+        // handle any other error
     }
-
-
-    // [...]
     return nil
 }
 ```
 
-Read the [[Wait for response|The-ask-method]] section for a more comprehensive usage of that kind of errors.
+## Dynamic errors (runtime-derived text)
 
-Continue by reading about [[Namespaces]].
+Sometimes the error text depends on runtime state — for example `"user 42 not found"` where `42` is dynamic. A plain sentinel won't match because the text changes each call.
+
+Implement `ResolveError(errorText string) bool` on your error type. neffos will call it to test the incoming text:
+
+```go
+type ErrUserNotFound struct {
+    ID int
+}
+
+func (e *ErrUserNotFound) Error() string {
+    return fmt.Sprintf("user %d not found", e.ID)
+}
+
+// Make incoming "user N not found" match *ErrUserNotFound.
+func (e *ErrUserNotFound) ResolveError(text string) bool {
+    return strings.HasPrefix(text, "user ") && strings.HasSuffix(text, " not found")
+}
+
+func init() {
+    neffos.RegisterKnownError(&ErrUserNotFound{})
+}
+```
+
+The matched error value is the one you registered (so the receiver does not get the original `ID`). If you need the dynamic context too, send a structured body instead and use `msg.Unmarshal(&payload)`.
+
+## See also
+
+- [[The ask method|The-ask-method]] — using errors as request/response failures
+- [[Reconnection|Reconnection]] — distinguishing "close" from "transient network failure"
+- [[Namespaces|Namespaces]] — `ErrBadNamespace` semantics
