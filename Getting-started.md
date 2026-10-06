@@ -2,7 +2,63 @@ Neffos gives you one API to work with. Server and client sides share the same ke
 
 Here is a quick outline of the flow you'll use:
 
-[[_assets/ascii_outline.png|alt=neffos API outline]]
+```mermaid
+classDiagram
+    direction LR
+
+    class Conn {
+        ID() string
+        IsClient() bool
+        Server() *Server
+        Connect(ctx, namespace) *NSConn, error
+        Namespace(namespace) *NSConn
+        Send(Message) error
+        Ask(ctx, Message) Message, error
+        Set(key, value)
+        Value~T~(key) T, bool
+        Terminate(code, reason)
+        Close()
+        Err() error
+    }
+
+    class NSConn {
+        Conn *Conn
+        Send(event, body) error
+        SendObject(event, v) error
+        Ask(ctx, event, body) Message, error
+        AskObject~Reply~(ctx, event, v) Reply, error
+        JoinRoom(ctx, name) *Room, error
+        Room(name) *Room
+        Rooms() []*Room
+        Broadcast(msgs...)
+        Disconnect(ctx) error
+    }
+
+    class Room {
+        NSConn *NSConn
+        Name string
+        Send(event, body) error
+        SendObject(event, v) error
+        Leave(ctx) error
+    }
+
+    class Message {
+        Namespace string
+        Room string
+        Event string
+        Body []byte
+        Err error
+        As~T~() T, error
+        Unmarshal(ptr) error
+    }
+
+    Conn "1" --> "0..*" NSConn : Connect(namespace)
+    NSConn "1" --> "0..*" Room : JoinRoom(name)
+    NSConn ..> Message : Send fills Namespace
+    Room ..> Message : Send fills Namespace and Room
+```
+
+The diagram is Mermaid, rendered by GitHub. For a PDF export or an editor without Mermaid, `_assets/api-outline.png` and `_assets/api-outline.svg` are rendered copies of `_assets/api-outline.mmd`.
 
 All features are always in-sync between server and client side connections, each side gets notified of mutations.
 
