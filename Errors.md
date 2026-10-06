@@ -6,7 +6,7 @@
 
 ## How neffos separates errors from bodies
 
-When an event callback returns a non-nil `error`, neffos transmits the error's text as the `Message.Err` field on the other side (instead of `Message.Body`). On the receiving side you get back a plain `errors.New(text)` by default — comparable by text only.
+When an event callback returns a non-nil `error`, neffos transmits the error's text as the `Message.Err` field on the other side (instead of `Message.Body`). On the receiving side you get back a plain `errors.New(text)` by default, comparable by text only.
 
 To get sentinel-style equality (`err == MyError` or `errors.Is(err, MyError)`), register the error as "known" on both sides via `neffos.RegisterKnownError`.
 
@@ -21,6 +21,8 @@ These errors are pre-registered. You can compare incoming `Message.Err` against 
 | `neffos.ErrWrite` | The underlying connection is closed (write failed). |
 | `neffos.ErrInvalidPayload` | Received a message that does not match the neffos wire format. |
 
+`neffos.ErrMessageTooBig` is not in this pre-registered list (it never travels as a `Message.Err`, so there is nothing to register): it is the local error the receiving side's own `Conn.Err()` reports after it, not the sender, enforces `WithTimeout.MaxMessageSize`. See [[Binary messages|Binary-messages]] for which side sees which error and close code.
+
 Helpers for higher-level error categorization:
 
 | Function | Returns true when |
@@ -30,7 +32,7 @@ Helpers for higher-level error categorization:
 | `neffos.IsTimeoutError(err)` | The error came from a read/write deadline. |
 | `neffos.IsTryingToReconnect(err)` | Returned by `Upgrade` when a client is mid-reconnection (not a real failure). |
 
-`neffos.CloseError{Code, error}` is a value you can **return from an event callback** to force-close the remote connection with a specific WebSocket close code.
+`neffos.CloseError{Code: 1008, Reason: "not allowed"}` is a constructible value you can **return from an event callback** to force-close the remote connection with a specific WebSocket close code and a human-readable reason. `neffos.CloseStatus(err)` reads the code back out of any error (it returns -1 when `err` is not a `CloseError`, directly or wrapped). See [[Close codes and shutdown|Close-codes-and-shutdown]] for the full list of codes and how `Conn.Err()`/`CloseStatus` fit together.
 
 ## Registering a custom known error
 
@@ -83,7 +85,7 @@ func onSomething(c *neffos.NSConn, msg neffos.Message) error {
 
 ## Dynamic errors (runtime-derived text)
 
-Sometimes the error text depends on runtime state — for example `"user 42 not found"` where `42` is dynamic. A plain sentinel won't match because the text changes each call.
+Sometimes the error text depends on runtime state, for example `"user 42 not found"` where `42` is dynamic. A plain sentinel won't match because the text changes each call.
 
 Implement `ResolveError(errorText string) bool` on your error type. neffos will call it to test the incoming text:
 
@@ -106,10 +108,13 @@ func init() {
 }
 ```
 
-The matched error value is the one you registered (so the receiver does not get the original `ID`). If you need the dynamic context too, send a structured body instead and use `msg.Unmarshal(&payload)`.
+The matched error value is the one you registered (so the receiver does not get the original `ID`). If you need the dynamic context too, send a structured body instead and read it with `payload, err := msg.As[Payload]()`.
+
+See the runnable example at `_examples/03-messaging/known-errors`.
 
 ## See also
 
-- [[The ask method|The-ask-method]] — using errors as request/response failures
-- [[Reconnection|Reconnection]] — distinguishing "close" from "transient network failure"
-- [[Namespaces|Namespaces]] — `ErrBadNamespace` semantics
+- [[The ask method|The-ask-method]], using errors as request/response failures
+- [[Reconnection|Reconnection]], distinguishing "close" from "transient network failure"
+- [[Namespaces|Namespaces]], `ErrBadNamespace` semantics
+- [[Close codes and shutdown|Close-codes-and-shutdown]], the close code list and `CloseStatus`

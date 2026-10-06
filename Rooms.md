@@ -69,11 +69,11 @@ room := nsConn.Room("lobby")     // *Room or nil
 rooms := nsConn.Rooms()          // []*Room snapshot, slice-copied
 ```
 
-`Rooms()` returns a snapshot of joined rooms taken under the lock — safe to iterate after the call returns.
+`Rooms()` returns a snapshot of joined rooms taken under the lock, safe to iterate after the call returns.
 
 ## Listing members
 
-Neffos does not store an explicit "members of room X" index — for memory reasons, since most rooms have few members and most servers many rooms. To list members, combine `Server.GetConnectionsByNamespace` with `NSConn.Room`:
+Neffos does not store an explicit "members of room X" index, for memory reasons, since most rooms have few members and most servers many rooms. To list members, combine `Server.GetConnectionsByNamespace` with `NSConn.Room`:
 
 ```go
 func MembersOfRoom(server *neffos.Server, namespace, room string) []string {
@@ -87,7 +87,7 @@ func MembersOfRoom(server *neffos.Server, namespace, room string) []string {
 }
 ```
 
-`GetConnectionsByNamespace` is **not** designed for hot paths — it materializes the entire map. Use it for occasional inspection or debugging.
+`GetConnectionsByNamespace` is **not** designed for hot paths: it materializes the entire map. Use it for occasional inspection or debugging.
 
 ## Leaving a room
 
@@ -128,6 +128,6 @@ Rooms exist independently on each side of the wire: the client's `Room` and the 
 
 ## See also
 
-- [[Namespaces|Namespaces]] — rooms are scoped to namespaces
-- [[Broadcast|Broadcast]] — `Message.Room` targets a room
-- [[The ask method|The-ask-method]] — join/leave use Ask under the hood
+- [[Namespaces|Namespaces]], rooms are scoped to namespaces
+- [[Broadcast|Broadcast]], `Message.Room` targets a room
+- [[The ask method|The-ask-method]], join/leave use Ask under the hood

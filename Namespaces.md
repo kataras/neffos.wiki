@@ -28,11 +28,11 @@ namespaces := neffos.Namespaces{
 }
 ```
 
-A client can choose to connect to one, the other, or both. Clients that never call `conn.Connect("admin", ...)` never receive admin messages.
+A client can choose to connect to one, the other, or both. Clients that never call `conn.Connect(ctx, "admin")` never receive admin messages.
 
 ## Built-in system events
 
-These event names are fired by neffos itself. They start with `_` to avoid colliding with your event names — use the `neffos.OnNamespace*` / `neffos.OnRoom*` constants instead of the literals.
+These event names are fired by neffos itself. They start with `_` to avoid colliding with your event names. Use the `neffos.OnNamespace*` / `neffos.OnRoom*` constants instead of the literals.
 
 | Event | Fires when | Return non-nil error to... |
 |-------|-----------|---------------------------|
@@ -45,6 +45,8 @@ These event names are fired by neffos itself. They start with `_` to avoid colli
 | `OnRoomLeft` | After the leave succeeded. | (Ignored.) |
 | `OnAnyEvent` | Wildcard: any incoming event with no matching handler. | ...send the error back. |
 | `OnNativeMessage` | Raw WebSocket frames (only in the empty namespace). | ...send the error back. |
+
+`OnAnyEvent` is the fallback for *any* event name without its own handler, including an undeclared system event: if your `Events` map has no `OnNamespaceConnect` handler but does have `OnAnyEvent`, an incoming connect handshake dispatches to `OnAnyEvent` instead, and a non-nil return from it refuses the connection exactly as a dedicated `OnNamespaceConnect` handler's would. See `_examples/04-handlers/compose-handlers` for `OnAnyEvent` alongside dedicated handlers.
 
 ## Connecting (client side)
 
@@ -59,7 +61,7 @@ if err != nil {
 ns.Emit("message", []byte("hello"))
 ```
 
-`Connect` blocks until the namespace handshake completes or `ctx` fires. The first parameter MUST have a deadline in production — otherwise a server that refuses to ack will pin this goroutine.
+`Connect` blocks until the namespace handshake completes or `ctx` fires. The first parameter MUST have a deadline in production, otherwise a server that refuses to ack will pin this goroutine.
 
 ## Looking up a connected namespace
 
@@ -93,26 +95,28 @@ Use namespaces when:
 - **Versioning.** `v1` and `v2` namespaces during a rolling upgrade.
 - **Independent feature surfaces.** Chat and notifications, where you don't want a noisy chat to drown out time-sensitive notifications (they're queued per-namespace).
 
-Use a single empty namespace (`""`) when your app has one event surface — it's simpler and most public examples use this pattern.
+Use a single empty namespace (`""`) when your app has one event surface. It's simpler, and most public examples use this pattern.
 
 ## Server-side gating in `OnNamespaceConnect`
 
 ```go
-"chat": neffos.Events{
-    neffos.OnNamespaceConnect: func(c *neffos.NSConn, msg neffos.Message) error {
-        user, _ := c.Conn.Get("user").(*User)
-        if user == nil {
-            return errors.New("not authenticated")
-        }
-        if !user.CanChat() {
-            return errors.New("chat is disabled for your account")
-        }
-        return nil
+namespaces := neffos.Namespaces{
+    "chat": neffos.Events{
+        neffos.OnNamespaceConnect: func(c *neffos.NSConn, msg neffos.Message) error {
+            user, ok := c.Conn.Value[*User]("user")
+            if !ok {
+                return errors.New("not authenticated")
+            }
+            if !user.CanChat() {
+                return errors.New("chat is disabled for your account")
+            }
+            return nil
+        },
     },
 }
 ```
 
-The error text is sent to the client and surfaces as `msg.Err` (or a rejected `Connect` promise on the JS side). Register the error via `neffos.RegisterKnownError` if you want equality matching across the wire — see [[Errors|Errors]].
+The error text is sent to the client and surfaces as `msg.Err` (or a rejected `Connect` promise on the JS side). Register the error via `neffos.RegisterKnownError` if you want equality matching across the wire, see [[Errors|Errors]].
 
 ## Diagram: nesting
 
@@ -129,11 +133,11 @@ flowchart TB
     NS2A --> R1
 ```
 
-A `Conn` can have many `NSConn`s; an `NSConn` can be in many `Room`s. Rooms are scoped to their namespace — `lobby` in `chat` is unrelated to `lobby` in `admin`.
+A `Conn` can have many `NSConn`s; an `NSConn` can be in many `Room`s. Rooms are scoped to their namespace: `lobby` in `chat` is unrelated to `lobby` in `admin`.
 
 ## See also
 
-- [[Rooms|Rooms]] — joining and broadcasting inside a namespace
-- [[The ask method|The-ask-method]] — request/response inside an event handler
-- [[Authentication|Authentication]] — gating namespace connects on auth
-- [[Errors|Errors]] — meaningful errors from `OnNamespaceConnect`
+- [[Rooms|Rooms]], joining and broadcasting inside a namespace
+- [[The ask method|The-ask-method]], request/response inside an event handler
+- [[Authentication|Authentication]], gating namespace connects on auth
+- [[Errors|Errors]], meaningful errors from `OnNamespaceConnect`

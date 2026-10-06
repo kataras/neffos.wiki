@@ -23,7 +23,7 @@ Let's start by creating a simple websocket client using just the browser's webso
         var sendBtn = document.getElementById("sendBtn")
 
         // You see? No neffos at all here.
-        w = new WebSocket("ws://localhost:8080/endpoint");
+        const w = new WebSocket("ws://localhost:8080/endpoint");
         w.onopen = function () {
             console.log("Websocket connection enstablished");
         };
@@ -94,7 +94,7 @@ func runServer() {
 }
 ```
 
-It's also possible to create a go-client side using any third-party websocket library or the standard `net/x/websocket`, however in this case we will create a neffos one:
+It's also possible to create a Go client side using any third-party websocket library, but here we'll create a neffos one:
 
 ```go
 func runClient() {
@@ -122,4 +122,11 @@ func runClient() {
 }
 ```
 
-The full source code of the example above is available at [_examples/native-messages](https://github.com/kataras/neffos/_examples/native-messages).
+The full source code of the example above is available at `_examples/03-messaging/native-messages`.
+
+You can also poke the server from a terminal with [websocat](https://github.com/vi/websocat), with no neffos or browser involved at all:
+
+```sh
+$ websocat ws://localhost:8080/endpoint
+ping
+```

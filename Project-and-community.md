@@ -13,8 +13,11 @@ Using neffos in your company or a projects of yours? Add your site [to our list]
 ## Improve neffos
 
 * [Ticket system][issues] - report bugs and make feature requests
-* Chat to us - in our #neffos-framework channel on [Gitter](https://gitter.im/neffos-framework/community)
+* [GitHub Discussions][discussions] - ask questions and talk with the community
 * [neffos wiki][wiki] - fork it to contribute tips and documentation
+* [neffos.js][neffosjs] - the JavaScript/TypeScript client, same issue tracker model
 
 [issues]: https://github.com/kataras/neffos/issues
+[discussions]: https://github.com/kataras/neffos/discussions
 [wiki]: https://github.com/kataras/neffos/wiki
+[neffosjs]: https://github.com/kataras/neffos.js

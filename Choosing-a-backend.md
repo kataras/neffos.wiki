@@ -68,11 +68,15 @@ exc, err := redis.NewStackExchange(redis.Config{
 
 ### NATS
 
-```go
-import "github.com/kataras/neffos/stackexchange/nats"
-import nats "github.com/nats-io/nats.go"
+The stack exchange package is also named `nats`, like the official client, so alias one of the two imports:
 
-exc, err := nats.NewStackExchange("nats://localhost:4222")
+```go
+import (
+    natsexc "github.com/kataras/neffos/stackexchange/nats"
+    "github.com/nats-io/nats.go"
+)
+
+exc, err := natsexc.NewStackExchange("nats://localhost:4222")
 if err != nil { log.Fatal(err) }
 
 server.UseStackExchange(exc)
@@ -81,7 +85,7 @@ server.UseStackExchange(exc)
 With auth:
 
 ```go
-exc, err := nats.NewStackExchange("",
+exc, err := natsexc.NewStackExchange("",
     nats.UserInfo("user", "pass"),
     // or nats.UserCredentials("/path/to/user.creds")
     // or nats.Secure(tlsConfig)
@@ -101,7 +105,7 @@ What happens during a broker outage?
 | Scenario | Redis | NATS |
 |----------|-------|------|
 | Broker down at startup | `NewStackExchange` returns error. | Same. |
-| Broker dies after startup | radix `PersistentPubSub` keeps trying to reconnect; messages published during the outage are lost. | NATS client reconnects automatically; messages published during the outage are lost. |
+| Broker dies after startup | go-redis reconnects its pub/sub connections automatically; messages published during the outage are lost. | NATS client reconnects automatically; messages published during the outage are lost. |
 | Slow broker | Publishes block briefly; can backpressure callers. | Same. |
 | Network partition | Each instance still serves its **local** clients; cross-instance traffic is lost during the partition. | Same. |
 
@@ -113,13 +117,15 @@ Numbers vary wildly with message size and fan-out, but a few rules of thumb:
 
 - A single Redis instance can push ~100K small pub/sub messages per second on commodity hardware.
 - A single NATS server can push ~5–10x that for the same workload.
-- The neffos in-process broadcaster (no StackExchange) is faster than either — scale-out is a network round-trip you pay for cross-instance delivery.
+- The neffos in-process broadcaster (no StackExchange) is faster than either. Scale-out is a network round-trip you pay for cross-instance delivery.
 
 If you're approaching broker throughput limits, **first** check whether you can shard by namespace (each namespace is a separate channel/subject) before changing brokers.
 
+If neither backend fits (a different broker, an in-process bus for tests), implement the `StackExchange` interface yourself. See [[Writing a custom StackExchange|Custom-StackExchange]].
+
 ## See also
 
-- [[Scale out|Scale-out]] — overview and three-line setup
-- [[Scale out using Redis|Scale-out-using-redis]] — full Redis configuration
-- [[Scale out using Nats|Scale-out-using-nats]] — full NATS configuration
-- [[Architecture|Architecture]] — what neffos calls into the backend
+- [[Scale out|Scale-out]], overview and three-line setup
+- [[Scale out using Redis|Scale-out-using-redis]], full Redis configuration
+- [[Scale out using Nats|Scale-out-using-nats]], full NATS configuration
+- [[Architecture|Architecture]], what neffos calls into the backend

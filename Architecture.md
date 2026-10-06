@@ -34,6 +34,8 @@ flowchart TB
 
 A neffos process has one **Server**, one **dispatch goroutine** (`Server.start`), and one **reader goroutine** per connection (`Conn.startReader`). Writes are serialized inside the underlying `Socket` via its mutex. Broadcasts use a lock-free atomic-pointer entry table.
 
+The `Socket` interface is the same regardless of which backend upgraded or dialed the connection: `gorilla`, `gobwas` or `coder`. All three implement the optional `SocketCloser`, `SocketPinger` and `SocketReadLimiter` interfaces, so close codes, the heartbeat and the message size limit (below) work the same way on every backend. See [[Upgraders and Dialers|Upgraders-and-dialers]].
+
 ## Connection lifecycle (server-side)
 
 ```mermaid
@@ -65,6 +67,11 @@ sequenceDiagram
 
 Why the ack handshake? The server cannot send the connection's ID until `OnConnect` has decided the connection is allowed. Client and server hold their messages in a per-connection queue until the ack completes; once acknowledged, the queue is drained.
 
+Once a connection is live, two more things run alongside the normal read/write flow:
+
+- **Heartbeat.** If `WithTimeout.PingInterval` (or `Struct.SetPingInterval`) is set and the `Socket` implements `SocketPinger`, a dedicated goroutine pings the remote side every interval and closes the connection if no pong arrives within the same interval. See [[Timeouts]].
+- **Close frames.** Ending a connection, whether by `Conn.Close`, `Conn.Terminate`, a handler returning a `CloseError`, or a read/write failure, goes through one close path (`closeWithError`) that records the cause (`Conn.Err()`), fires the disconnect and room-leave events, and, when the `Socket` implements `SocketCloser`, writes a real WebSocket close frame with a code and reason before the transport closes. See [[Close codes and shutdown|Close-codes-and-shutdown]].
+
 ## Message framing
 
 Every neffos frame is a single `;`-separated tuple (or its binary equivalent):
@@ -73,12 +80,12 @@ Every neffos frame is a single `;`-separated tuple (or its binary equivalent):
 <wait>;<namespace>;<room>;<event>;<isError>;<isNoOp>;<body>
 ```
 
-- `wait` — the request/response token. Empty for fire-and-forget. Starts with `$` if originated client-side, `#` if it's a confirmation, plain otherwise.
-- `namespace` / `room` / `event` — escaped via `;` → `@%!semicolon@%!` so the field separator never collides with user data.
-- `isError` / `isNoOp` — `1` or `0`.
-- `body` — everything from the seventh `;` to end. Binary frames keep the body in raw bytes.
+- `wait`: the request/response token. Empty for fire-and-forget. Starts with `$` if originated client-side, `#` if it's a confirmation, plain otherwise.
+- `namespace` / `room` / `event`: escaped via `;` to `@%!semicolon@%!` so the field separator never collides with user data.
+- `isError` / `isNoOp`: `1` or `0`.
+- `body`: everything from the seventh `;` to end. Binary frames keep the body in raw bytes.
 
-Native (raw WebSocket) frames are sent unchanged when `Message.IsNative` is true and `Message.wait` is empty — useful for interop with non-neffos clients.
+Native (raw WebSocket) frames are sent unchanged when `Message.IsNative` is true and `Message.wait` is empty, useful for interop with non-neffos clients.
 
 ## Ack flow at a glance
 
@@ -119,7 +126,7 @@ The channel is buffered to cap 1 so a replier never blocks if the caller cancell
 
 A `Conn` owns a `connectedNamespaces map[string]*NSConn`, each `NSConn` owns a `rooms map[string]*Room`. Both maps are guarded by per-conn / per-nsconn `sync.RWMutex`. Joining/leaving a room is an `Ask` to the other side, then a local mutation under the lock.
 
-`forceLeaveAll(isLocal)` is used during `Close` and `DisconnectAll` — it bypasses the remote handshake and fires only the local events. The `replyRoom*` functions handle incoming join/leave messages from the other side.
+`forceLeaveAll(isLocal)` is used during `Close` and `DisconnectAll`. It bypasses the remote handshake and fires only the local events. The `replyRoom*` functions handle incoming join/leave messages from the other side.
 
 ## Process and waiterOnce
 
@@ -130,7 +137,7 @@ Two small synchronization primitives:
 
 ## See also
 
-- [[The ask method|The-ask-method]] — caller-side view of the Ask protocol
-- [[Broadcast|Broadcast]] — caller-side view of broadcasts
-- [[Scale out|Scale-out]] — what changes when a StackExchange is configured
-- [[Upgraders and dialers|Upgraders-and-dialers]] — the `Socket` interface this all sits on
+- [[The ask method|The-ask-method]], caller-side view of the Ask protocol
+- [[Broadcast|Broadcast]], caller-side view of broadcasts
+- [[Scale out|Scale-out]], what changes when a StackExchange is configured
+- [[Upgraders and dialers|Upgraders-and-dialers]], the `Socket` interface this all sits on

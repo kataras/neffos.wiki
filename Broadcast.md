@@ -13,7 +13,7 @@ A client never talks directly to another client. All traffic goes through the se
 | API | Use when |
 |-----|---------|
 | `NSConn.Broadcast(...)` / `NSConn.BroadcastOthers(...)` | You are inside an event callback and have the `NSConn`. Most common. |
-| `Server.Broadcast(exceptSender, msgs...)` | You don't have an `NSConn` — for example, in an HTTP handler that fires a notification, or in a background goroutine. |
+| `Server.Broadcast(exceptSender, msgs...)` | You don't have an `NSConn`, for example in an HTTP handler that fires a notification, or in a background goroutine. |
 
 ## Broadcasting from inside an event callback
 
@@ -29,7 +29,7 @@ neffos.Events{
 }
 ```
 
-`Broadcast` sends to everyone including the sender; `BroadcastOthers` excludes the current connection. Both are server-side only — calling them on a client-side `NSConn` panics with a nil-pointer dereference.
+`Broadcast` sends to everyone including the sender; `BroadcastOthers` excludes the current connection. Both are server-side only: calling them on a client-side `NSConn` does nothing.
 
 ## Broadcasting from outside an event (`Server.Broadcast`)
 
@@ -45,12 +45,14 @@ websocketServer.Broadcast(nil, neffos.Message{
 })
 ```
 
-The first parameter is the `exceptSender`. Pass `nil` to broadcast to everyone, or any value that satisfies `fmt.Stringer`:
+The first parameter is the `exceptSender`, a `neffos.Sender`. Pass `nil` to broadcast to everyone, or one of the four values that implement it (the interface is sealed, you cannot add a fifth):
 
 - `*neffos.Conn` (the sender's connection)
 - `*neffos.NSConn` (the sender's namespaced connection)
-- `*neffos.Room` (the sender's room)
+- `*neffos.Room` (the connection that joined the room; the room's other members still receive the message)
 - `neffos.Exclude("connection-id")` if you only have the string ID
+
+All four work the same under a [[Scale out|Scale-out]] `StackExchange`: the exclusion travels with the message through redis or nats, so the sender does not get its own broadcast back from another node either. `Exclude` resolves the ID against the connections of the server you call it on; an ID that belongs to a connection on another node is excluded on this node only. (Before v0.1.0, `Exclude` and `*Room` were silently ignored whenever a `StackExchange` was configured.)
 
 ## Targeting a specific connection (`Message.To`)
 
@@ -94,9 +96,10 @@ c.BroadcastOthers(neffos.Message{
 
 ## Delivery semantics
 
-- **At-most-once.** If a connection's outbox is saturated or the connection is mid-close, that connection silently drops the message. There is no per-message ack. If you need delivery confirmation, use [[The ask method|The-ask-method]] instead.
+- **No dropped messages, but backpressure instead.** The broadcaster never discards a message for a connection that is still open: a slow connection's pending broadcasts queue up in memory until its writer catches up. A connection that never catches up is eventually closed by its write deadline or the heartbeat (see [[Timeouts]]), not by the broadcaster giving up on it. There is still no per-message ack; if you need delivery confirmation, use [[The ask method|The-ask-method]] instead.
 - **Non-blocking.** `Server.Broadcast` returns immediately. Slow consumers never block accepts or other broadcasts.
-- **Order is per-receiver, not global.** Two `Broadcast` calls A then B will each arrive at each receiver in order A→B, but two receivers may see them at different times.
+- **Order is per-receiver, not global.** Two `Broadcast` calls A then B will each arrive at each receiver in order A to B, but two receivers may see them at different times.
+- **`Emit` returns a bool, `Send` returns an error.** `NSConn.Emit`/`EmitBinary` and `Room.Emit` keep their old `bool` result: `false` just means the write did not happen (closed connection, wrong namespace, wrong room). `Conn.Send`, `NSConn.Send` and `Room.Send` do the same write but return an `error` instead, so you can tell `ErrBadNamespace` apart from `ErrBadRoom` or a closed connection (`errors.Is(err, ErrWrite)`) instead of just getting `false`. Use `Send` wherever you want to branch on why a broadcast did not go out.
 
 ## Ordering trade-off: `Server.SyncBroadcaster`
 
@@ -107,22 +110,25 @@ ws := neffos.New(upgrader, handler)
 ws.SyncBroadcaster = true
 ```
 
-When a `StackExchange` is configured (Redis / NATS) this flag is ignored — the backend already serializes order.
+When a `StackExchange` is configured (Redis / NATS) this flag is ignored, since the backend already serializes order.
 
 ## Running code on every connection (`Server.Do`)
 
 `Broadcast` only sends messages. To run arbitrary code on every connection (close them, increment counters, gather state), use `Server.Do`:
 
 ```go
-// Force-disconnect everyone from the "default" namespace.
+// Count how many connections are in the "default" namespace.
+var inDefault int
 websocketServer.Do(func(c *neffos.Conn) {
-    c.Namespace("default").Disconnect(context.Background())
+    if c.Namespace("default") != nil {
+        inDefault++
+    }
 }, false)
 
-log.Printf("%d clients disconnected", websocketServer.GetTotalConnections())
+log.Printf("%d of %d connections are in \"default\"", inDefault, websocketServer.GetTotalConnections())
 ```
 
-> `Server.GetTotalConnections()` is an atomic read and cheap.
+> `Server.GetTotalConnections()` is an atomic read and cheap. `Conn.Namespace(name)` returns `nil`, not a dangling value, when the connection never joined that namespace, so check it before calling anything on the result.
 
 Or to terminate every connection entirely:
 
@@ -132,10 +138,10 @@ websocketServer.Do(func(c *neffos.Conn) {
 }, false)
 ```
 
-**Important:** `Server.Do` runs on the server's dispatch goroutine. Long work inside `fn` delays accepting new connections and processing disconnects. Pass `async = true` if you need fire-and-forget.
+**Important:** `Server.Do` runs on the server's dispatch goroutine. New connections keep being accepted while `fn` runs (registering one takes its own lock, not the dispatch loop), but long work inside `fn` still delays other `Do` calls, disconnect notifications and synchronous broadcasts until it returns. Keep `fn` non-blocking: counting, reading or writing local state, and the odd `Conn.Close()`/`Terminate()` are fine; a call that waits for a reply from the remote side, such as `NSConn.Disconnect`, is not (see [[Connections]]). Pass `async = true` if you need fire-and-forget.
 
 ## See also
 
-- [[Namespaces|Namespaces]] and [[Rooms|Rooms]] — to scope your broadcasts
-- [[The ask method|The-ask-method]] — when you need a reply
-- [[Scale out|Scale-out]] — broadcasting across multiple neffos instances
+- [[Namespaces|Namespaces]] and [[Rooms|Rooms]], to scope your broadcasts
+- [[The ask method|The-ask-method]], when you need a reply
+- [[Scale out|Scale-out]], broadcasting across multiple neffos instances

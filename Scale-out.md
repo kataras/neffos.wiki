@@ -6,7 +6,7 @@
 
 ## The problem scale-out solves
 
-A single neffos server keeps every connection in memory. When you scale horizontally — two or more processes behind a load balancer — each process only sees its own connections. A `Broadcast` from instance A reaches only A's clients; the client that just connected to instance B never gets the message.
+A single neffos server keeps every connection in memory. When you scale horizontally (two or more processes behind a load balancer), each process only sees its own connections. A `Broadcast` from instance A reaches only A's clients; the client that just connected to instance B never gets the message.
 
 Scale-out solves this by relaying every broadcast and every ask through a shared message broker. The broker fans out to every neffos instance, each of which delivers to its local clients.
 
@@ -38,7 +38,7 @@ flowchart LR
 ## What you give up
 
 - **Order is per-namespace, not global.** Two messages broadcast in close succession may arrive at instance B in either order.
-- **Sticky sessions are still recommended for reconnection.** A client that reconnects to a different instance keeps working, but loses its previous `Conn.ID` — broadcasts targeted by ID won't find them under the old ID.
+- **Sticky sessions are still recommended for reconnection.** A client that reconnects to a different instance keeps working, but loses its previous `Conn.ID`. Broadcasts targeted by ID won't find them under the old ID.
 - **An extra dependency.** Redis or NATS must be up for cross-instance broadcasts to work. Each instance still serves its local clients if the broker is down, but cross-instance traffic stops.
 - **A latency hop.** Every cross-instance broadcast and ask pays one broker round-trip.
 
@@ -59,7 +59,7 @@ flowchart LR
 | Auth/TLS | Built-in (`requirepass`, TLS). | Built-in (NKey, JWT, mTLS). |
 | Clustering | Yes (`cluster` mode supported). | Yes (gossip, no extra config needed). |
 
-**Start with Redis if your stack already has it.** Switch to NATS if you want a smaller operational footprint or you're already using NATS for other services. Throughput is broker-bound — benchmark with your message size before committing.
+**Start with Redis if your stack already has it.** Switch to NATS if you want a smaller operational footprint or you're already using NATS for other services. Throughput is broker-bound, so benchmark with your message size before committing.
 
 ## Three-line setup
 
@@ -103,7 +103,7 @@ If `Close` is supported on the StackExchange (both Redis and NATS implementation
 
 ## Multiple StackExchanges
 
-You can register more than one — for example, to bridge two brokers temporarily during a migration:
+You can register more than one, for example to bridge two brokers temporarily during a migration:
 
 ```go
 server.UseStackExchange(redisExc)
@@ -114,12 +114,13 @@ server.UseStackExchange(natsExc) // wraps redisExc; both receive every publish
 
 ## Next steps
 
-- [[Scale out using Redis|Scale-out-using-redis]] — configuration, clustering, failover
-- [[Scale out using NATS|Scale-out-using-nats]] — auth, JetStream, multi-server URLs
-- [[Choosing a backend|Choosing-a-backend]] — decision matrix and benchmarks
+- [[Scale out using Redis|Scale-out-using-redis]], configuration, clustering, failover
+- [[Scale out using NATS|Scale-out-using-nats]], auth, JetStream, multi-server URLs
+- [[Choosing a backend|Choosing-a-backend]], decision matrix and benchmarks
+- [[Writing a custom StackExchange|Custom-StackExchange]], write your own if neither backend fits
 
 ## See also
 
-- [[Broadcast|Broadcast]] — what scale-out doesn't change
-- [[The ask method|The-ask-method]] — cross-instance ask
-- [[Architecture|Architecture]] — internal data flow
+- [[Broadcast|Broadcast]], what scale-out doesn't change
+- [[The ask method|The-ask-method]], cross-instance ask
+- [[Architecture|Architecture]], internal data flow

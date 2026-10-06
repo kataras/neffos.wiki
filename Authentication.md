@@ -34,7 +34,7 @@ websocketServer.OnConnect = func(c *neffos.Conn) error {
     r := c.Socket().Request()
     if !isAuthenticated(r) {
         // this error will return back to
-        // the client's `neffos.Dial` fucntion.
+        // the client's `neffos.Dial` function.
         return errors.New("not authenticated")
     }
 
@@ -52,38 +52,35 @@ if err != nil {
 }
 ```
 
-Finally, let's continue with a more real-world example using JWT and Iris. Iris offers a community-driven [jwt middleware](https://github.com/iris-contrib/middleware/tree/master/jwt) to use. 
+Finally, let's continue with a more real-world example using JWT and Iris. Iris ships its own [jwt middleware](https://github.com/kataras/iris/tree/master/middleware/jwt) under `iris/v12/middleware/jwt`, no separate module to install.
 
-**1.** Install it by executing the following shell command:
+**1.** If you don't have Iris installed yet:
 
 ```sh
-$ go get github.com/iris-contrib/middleware/jwt
-# and if you don't have Iris installed yet:
 $ go get github.com/kataras/iris/v12@latest
 ```
 
-**2.** This example extracts the token through a `"token"` url parameter. Authenticated clients should be designed to set that with a signed token. This middleware has two methods, the first one is the `Serve` method - it is an `iris.Handler` and the second one is the `CheckJWT(iris.Context) bool`.
+**2.** This example extracts the token through a `"token"` url parameter with `jwt.FromQuery`. Authenticated clients should be designed to set that with a signed token. A `*jwt.Verifier` builds the middleware through its `Verify` method.
 
 ```go
 import (
     // [...]
-    "github.com/iris-contrib/middleware/jwt"
+    "github.com/kataras/iris/v12/middleware/jwt"
 )
 
 // [...]
 
-j := jwt.New(jwt.Config{
-    // Extract by the "token" url.
-    Extractor: jwt.FromParameter("token"),
+verifier := jwt.NewVerifier(jwt.HS256, []byte("My Secret"))
+verifier.Extractors = []jwt.TokenExtractor{jwt.FromQuery}
 
-    ValidationKeyGetter: func(token *jwt.Token) (interface{}, error) {
-	return []byte("My Secret"), nil
-    },
-    SigningMethod: jwt.SigningMethodHS256,
-})
+type userClaims struct {
+    Username string `json:"username"`
+}
+
+verifyMiddleware := verifier.Verify(func() any { return new(userClaims) })
 ```
 
-**3.** To register it before websocket upgrade process, you simply prepend the jwt `j` middleware to the registered websocket endpoint route, before the `websocket.Handler(websocketServer)`.
+**3.** To register it before the websocket upgrade, prepend the `verifyMiddleware` to the registered websocket endpoint route, before `websocket.Handler(websocketServer)`.
 
 ```go
 import (
@@ -91,27 +88,29 @@ import (
     "github.com/kataras/iris/v12/websocket"
     "github.com/kataras/neffos"
 
-    "github.com/iris-contrib/middleware/jwt"
+    "github.com/kataras/iris/v12/middleware/jwt"
 )
 
-func main(){
+func main() {
     app := iris.New()
     // [websocketServer := neffos.New....]
-    app.Get("/echo", j.Serve, websocket.Handler(websocketServer))
-    app.Run(iris.Addr(":8080"))
+    app.Get("/echo", verifyMiddleware, websocket.Handler(websocketServer))
+    app.Listen(":8080")
 }
 ```
 
-**3.1.** To register it on an event you can use jwt middleware's `CheckJWT(iris.Context) error` method and return any error to the event callback.
+**3.1.** To check the token on an event instead, call `verifier.VerifyToken` by hand and return any error from the event callback.
 
 ```go
 // [websocketServer := neffos.New....]
 websocketServer.OnConnect = func(c *neffos.Conn) error {
-    ctx := websocket.GetContext(c)
-    if err := j.CheckJWT(ctx); err != nil {
-        // will send the above error on the client
-        // and will not allow it to connect
-        // to the websocket server at all.
+    token := verifier.RequestToken(websocket.GetContext(c))
+    if token == "" {
+        return errors.New("missing token")
+    }
+
+    if _, err := verifier.VerifyToken([]byte(token)); err != nil {
+        // this error reaches the client's `neffos.Dial` and refuses the connection.
         return err
     }
 
@@ -120,43 +119,50 @@ websocketServer.OnConnect = func(c *neffos.Conn) error {
 }
 ```
 
-**4.** To get the claims/the payload inside a websocket event callback:
-
-- when you have access to the jwt middleware you can just use its `Get` method.
+**4.** To get the claims inside a websocket event callback, use `jwt.Get`, which returns the value the `Verify` middleware stored:
 
 ```go
-ctx := websocket.GetContext(...)
-user :=  j.Get(ctx)
-```
-
-- otherwise use the `ctx.Values().Get("jwt")` which is the key that the `*jwt.Token` value is stored on authenticated requests.
-
-```go
-func (nsConn *neffos.NSConn, msg neffos.Message) error {
+func(nsConn *neffos.NSConn, msg neffos.Message) error {
     ctx := websocket.GetContext(nsConn.Conn)
-    user := ctx.Values().Get("jwt").(*jwt.Token)
+    user := jwt.Get(ctx).(*userClaims)
 
-    log.Printf("This is an authenticated request\n")
-    log.Printf("Claim content:")
-    log.Printf("%#+v\n", user.Claims)
+    log.Printf("This is an authenticated request for %s\n", user.Username)
     // [...]
+    return nil
 }
 ```
 
-**5.** And the client-side, at this case a browser, might look something like that.
+**5.** And the client side, in this case a browser, might look something like this. A browser's `WebSocket` cannot set custom headers, so the token travels as a `?token=` query parameter, matching the `jwt.FromQuery` extractor above.
 
 ```js
-var token = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIx"+
-"MjM0NTY3ODkwIiwibmFtZSI6IkpvaG4gRG9lIiwiaWF0Ijoz"+
+const token = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIx" +
+"MjM0NTY3ODkwIiwibmFtZSI6IkpvaG4gRG9lIiwiaWF0Ijoz" +
 "MjEzMjF9.8waEX7-vPKACa-Soi1pQvW3Rl8QY-SUFcHKTLZI4mvU";
 
-var wsURL = "ws://localhost:8080/echo?token=" + token;
+const wsURL = "ws://localhost:8080/echo?token=" + token;
 // [...]
 try {
-    var conn = await neffos.dial(wsURL, { namespace: events...});
-} catch(err) {
+    const conn = await neffos.dial(wsURL, { namespace: events });
+} catch (err) {
     // [handle unauthenticated error...]
 }
 ```
 
-> Of course in production, your server side must contain routes that their job will be to create the tokens for each of your users and then the client-side must store it and send it as HTTP Header on each request to the server, the default jwt's behavior to extract a token value is by the `Authentication: Bearer $TOKEN` header.
+On Node.js with the `ws` package passed as `Options.WebSocket`, you can send the token as a real `Authorization` header instead, since `ws` supports a headers option that a browser `WebSocket` does not:
+
+```js
+import WebSocket from "ws";
+
+const conn = await neffos.dial(wsURL, { namespace: events }, {
+    WebSocket,
+    headers: { Authorization: "Bearer " + token },
+});
+```
+
+> Of course, in production your server side must have routes whose job is to create the tokens for each of your users, and the client side must store the token and send it on every request.
+
+## Closing with a status code
+
+An `OnConnect`, or any event callback, can also reject or end a connection with a specific close code and reason by returning a `neffos.CloseError`, for example `neffos.CloseError{Code: neffos.ClosePolicyViolation, Reason: "token expired"}`. See [[Close codes and shutdown|Close-codes-and-shutdown]].
+
+See the runnable examples at `_examples/01-getting-started/07-authentication` and `_examples/09-integrations/iris-jwt`.

@@ -1,8 +1,8 @@
-Neffos provides a comprehensive API to work with. Identical API and keywords between server and client sides.
+Neffos gives you one API to work with. Server and client sides share the same keywords.
 
 Here is a quick outline of the flow you'll use:
 
-[[_assets/ascii_outline.png|_assets/ascii_outline.txt]]
+[[_assets/ascii_outline.png|alt=neffos API outline]]
 
 All features are always in-sync between server and client side connections, each side gets notified of mutations.
 
@@ -20,7 +20,7 @@ Methods that have to do with remote side response accept a `context.Context` as 
 1. `Emit` sends data and fires a specific event back to the remote side.
 2. A client can NOT communicate directly to the rest of the clients.
 3. Server is the only one which is able to send messages to one or more clients. 
-4. To send data to all clients use the `Conn.Server().Broadcast` method. If its first argument is not nil then it sends data to all except that one connection ID.
+4. To send data to every connection of a namespace, use `NSConn.Broadcast`. To send to every connection except the current one, use `NSConn.BroadcastOthers`. See [[Broadcast]].
 
 ---------
 
@@ -28,7 +28,7 @@ Now, let's start by building a small echo application between server and a clien
 
 Supposedly we have both server and client side in the same project (or package).
 
-Create a new `echo.go` file.
+Create a new `main.go` file.
 
 ```go
 package main
@@ -99,72 +99,9 @@ var events = neffos.Namespaces{
 
 ### Using a struct value
 
-You can also register events based on a Go structure using the `NewStruct` function which returns a compatible `neffos.ConnHandler`. Like the `neffos.Namespaces`, `neffos.Events` and `neffos.WithTimeout` can be passed on `New` and `Dial` package-level functions.
+You can also register events based on a Go structure: `neffos.NewStruct(&yourType{})` returns a `*neffos.Struct[yourType]`, which is a `neffos.ConnHandler`. A struct with a `*neffos.NSConn` field gets a fresh instance per connection (built by a typed `SetInjector(func(*neffos.NSConn) *yourType)` if you set one); a struct without one just registers its methods as regular events. `NewStruct` also chains `SetNamespace`, `SetTimeouts`, `SetPingInterval`, `SetMaxMessageSize` and `SetEventMatcher`.
 
-Example Code:
-
-Please read the _comments_.
-
-```go
-type serverConn struct {
-    // Dynamic field, a new "serverConn" instance is
-    // created on each new connection to this namespace.
-    Conn *neffos.NSConn
-    // A static field is allowed, if filled before server ran then
-    // is set on each new "serverConn" instance.
-    SuffixResponse string
-}
-
-func (c *serverConn) OnChat(msg neffos.Message) error {
-    c.Conn.Emit("ChatResponse", append(msg.Body, []byte(c.SuffixResponse)...))
-    return nil
-}
-
-type clientConn struct {
-    Conn *neffos.NSConn
-}
-
-func (s *clientConn) ChatResponse(msg neffos.Message) error {
-    log.Printf("Echo back from server: %s", string(msg.Body))
-    return nil
-}
-```
-
-```go
-func startServer() {
-    controller := new(serverConn)
-    controller.SuffixResponse = " Static Response Suffix for shake of the example"
-
-    // This will convert a structure to neffos.Namespaces based on the struct's methods.
-    // The methods can be func(msg neffos.Message) error if
-    // the structure contains a *neffos.NSConn field,
-    // otherwise they should be like any event callback:
-    // func(nsConn *neffos.NSConn, msg neffos.Message) error.
-    // If contains a field of type *neffos.NSConn then a new controller is
-    // created on each new connection to this namespace
-    // and static fields(if any) are set on runtime with the NSConn itself.
-    // If it's a static controller (does not contain a NSConn field)
-    // then it just registers its functions as regular events without performance cost.
-    events := neffos.NewStruct(controller).
-        // This sets for the "default" namespace,
-        // alternatively you can add a `Namespace() string` to the serverConn struct
-        // or leave it empty for empty namespace.
-        SetNamespace("default").
-        // Optionally, sets read and write deadlines on the underlying network connection.
-        // After a read or write have timed out, the websocket connection is closed.
-        // For example:
-        // If a client or server didn't receive or sent something
-        // for 20 seconds this connection will be terminated.
-        SetTimeouts(20*time.Second, 20*time.Second).
-        // This will convert the "OnChat" method to a "Chat" event instead.
-        SetEventMatcher(neffos.EventTrimPrefixMatcher("On"))
-
-    websocketServer := neffos.New(gobwas.DefaultUpgrader, events)
-
-    log.Println("Listening on: ws://localhost:8080\nPress CTRL/CMD+C to interrupt.")
-    log.Fatal(http.ListenAndServe(":8080", websocketServer))
-}
-```
+See [[Struct handlers|Struct-handlers]] for the full example.
 
 ## Create the Client
 
@@ -263,7 +200,7 @@ func(c *neffos.NSConn, msg neffos.Message) error {
 }
 ```
 
-Otherwise install iris using the `go get -u github.com/kataras/iris/v12@latest` terminal command.
+Otherwise install iris using the `go get github.com/kataras/iris/v12@latest` terminal command.
 Iris has its own adapter for neffos, it lives inside its `iris/websocket` sub-package, we need to import that as well.
 
 ```go
@@ -293,23 +230,25 @@ func main() {
 
     app.Get("/echo", websocket.Handler(websocketServer))
 
-    app.Run(iris.Addr(":8080"))
+    app.Listen(":8080")
 }
 ```
 
 **Access the `iris.Context` from Conn**:
 
 ```go
-import "github.com/kataras/iris/websocket"
+import "github.com/kataras/iris/v12/websocket"
 
-func(c *neffos.NSConn, msg neffos.Message) error {
+var _ = func(c *neffos.NSConn, msg neffos.Message) error {
     ctx := websocket.GetContext(c.Conn)
+    _ = ctx
+    return nil
 }
 ```
 
 ## Putting it all together
 
-The final program, which contains both server and client side is just **75 lines of code**.
+The final program, which contains both server and client side, fits in one small `main.go` file. The runnable version lives at `_examples/01-getting-started/01-echo`.
 
 ```go
 package main
@@ -371,7 +310,7 @@ func runServer() {
 
 func runClient() {
     ctx := context.Background()
-    client, err := neffos.Dial(ctx,gorilla.DefaultDialer,"ws://localhost:8080/echo",events)
+    client, err := neffos.Dial(ctx, gorilla.DefaultDialer, "ws://localhost:8080/echo", events)
     if err != nil {
         panic(err)
     }
@@ -391,64 +330,61 @@ func runClient() {
 
 **Run it**
 
-```go
-$ go run echo.go server
+```sh
+$ go run main.go server
 > 2019/06/29 02:24:41 Serving websockets on localhost:8080/echo
 > 2019/06/29 02:25:34 Greetings!
 ```
 
-```go
-$ go run echo.go client
+```sh
+$ go run main.go client
 > 2019/06/29 02:25:34 echo back: Greetings!
 ```
 
-The Javascript [library](https://github.com/kataras/neffos.js) is aligned with the Go's client methods.
+The JavaScript [library](https://github.com/kataras/neffos.js) is aligned with the Go client's methods.
 
-**1.** Import the `neffos.js` library, as module:
+**1.** Import the `neffos.js` library as an ES module (bundlers and TypeScript):
 
 ```js
-const neffos = require('neffos.js');
+import * as neffos from "neffos.js";
 ```
 
-Or in a script HTML tag:
+Node.js CJS code uses `require` instead:
+
+```js
+const neffos = require("neffos.js");
+```
+
+In a browser with no bundler, load the global build from a script tag:
 
 ```html
-<script src="https://cdn.jsdelivr.net/npm/neffos.js@latest/dist/neffos.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/neffos.js@0.3/dist/neffos.global.min.js"></script>
 ```
 
 **2.** For example, to register events and dial:
 
 ```js
-var events = new Object();
-events.echo = function (nsConn, msg) { // "chat" event.
-    window.alert(msg.Body);
-}
+const events = {
+    echo: function (nsConn, msg) {
+        window.alert(msg.Body);
+    },
+};
 
-neffos.dial("/echo", { v1: events });
+const conn = await neffos.dial("ws://localhost:8080/echo", { v1: events });
 ```
 
-_OR_
-
-```js
-neffos.dial("/echo", { v1: {
-    echo: function (nsConn, msg) { /* [...] */ }
-}});
-```
-
-A javascript equivalent client looks like that.
+**3.** Connect to the `"v1"` namespace, emit and wait for a reply with `ask`:
 
 ```js
 try {
-    const conn = await neffos.dial("/echo", { v1: {
-        echo: function(nsConn, msg) {
-            window.alert(msg.Body);
-        }
-    }});
-
     const nsConn = await conn.connect("v1");
     nsConn.emit("echo", "Greetings!");
 
+    const reply = await nsConn.ask("echo", "Greetings!");
+    console.log(reply.Body); // "echo back: Greetings!"
 } catch (err) {
     console.log(err);
 }
 ```
+
+See [[Examples]] for the full set of runnable Go and JavaScript example apps.
