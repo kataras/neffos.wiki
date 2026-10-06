@@ -37,18 +37,18 @@ Wiki: [[Getting started|Getting-started]], then [[Namespaces]], [[Rooms]] and [[
 
 | Step | Shows |
 | --- | --- |
-| [01-echo](https://github.com/kataras/neffos/tree/master/_examples/01-getting-started/01-echo) | The smallest server and Go client: `neffos.New`, `gorilla.DefaultUpgrader`, `Events`, `neffos.Reply`, `Dial`, `Connect`, `Emit`, `NotifyClose` |
-| [02-namespaces](https://github.com/kataras/neffos/tree/master/_examples/01-getting-started/02-namespaces) | A `chat` namespace, the user name as the connection ID through `IDGenerator`, and every lifecycle hook logged |
-| [03-broadcast](https://github.com/kataras/neffos/tree/master/_examples/01-getting-started/03-broadcast) | Relaying to everyone else with `BroadcastOthers`, operator notices with `Server.Broadcast`, private messages with `Message.To`, `Exclude` |
-| [04-rooms](https://github.com/kataras/neffos/tree/master/_examples/01-getting-started/04-rooms) | `/join` and `/leave`, room-scoped chat, a `staff` room gated in `OnRoomJoin`, `IsForced` when a connection drops |
-| [05-encoding](https://github.com/kataras/neffos/tree/master/_examples/01-getting-started/05-encoding) | JSON bodies with `SendObject`, `msg.As[T]()`, `Marshal` and `MessageObjectMarshaler` (the encoder is `encoding/json/v2`); binary frames with `EmitBinary` and `SetBinary` |
-| [06-ask-and-errors](https://github.com/kataras/neffos/tree/master/_examples/01-getting-started/06-ask-and-errors) | `NSConn.Ask` and `Server.Ask` with context deadlines, `Message.Err`, `RegisterKnownError` and `errors.Is` across the wire |
-| [07-authentication](https://github.com/kataras/neffos/tree/master/_examples/01-getting-started/07-authentication) | A bearer token checked by HTTP middleware (401) and by `OnConnect`, the user kept with `Conn.Set` and `Conn.Get` |
-| [08-timeouts-and-limits](https://github.com/kataras/neffos/tree/master/_examples/01-getting-started/08-timeouts-and-limits) | `WithTimeout`: read and write deadlines, a heartbeat with `PingInterval`, `MaxMessageSize`; `Send` errors sorted with `IsTimeoutError` and `IsDisconnectError` |
-| [09-close-and-shutdown](https://github.com/kataras/neffos/tree/master/_examples/01-getting-started/09-close-and-shutdown) | Kicking a user with `Conn.Terminate(4000, reason)`, reading `CloseStatus(c.Err())` on both sides, and `Server.Shutdown` on Ctrl+C |
-| [10-struct-handler](https://github.com/kataras/neffos/tree/master/_examples/01-getting-started/10-struct-handler) | The server's handlers as a per-connection struct: `NewStruct`, `EventTrimPrefixMatcher`, `JoinConnHandlers`, and the limits through `SetTimeouts`, `SetPingInterval`, `SetMaxMessageSize` |
-| [11-testing](https://github.com/kataras/neffos/tree/master/_examples/01-getting-started/11-testing) | `main_test.go`: `httptest.NewServer(newServer())`, two Go clients per test, channel and `select` assertions, close codes |
-| [12-browser-client](https://github.com/kataras/neffos/tree/master/_examples/01-getting-started/12-browser-client) | The same chat from the browser: an `index.html` embedded with `//go:embed`, neffos.js `dial` with reconnection, `connect`, `emit`, `ask`, `joinRoom`, `emitBinary` |
+| [01-echo](https://github.com/kataras/neffos/tree/main/_examples/01-getting-started/01-echo) | The smallest server and Go client: `neffos.New`, `gorilla.DefaultUpgrader`, `Events`, `neffos.Reply`, `Dial`, `Connect`, `Emit`, `NotifyClose` |
+| [02-namespaces](https://github.com/kataras/neffos/tree/main/_examples/01-getting-started/02-namespaces) | A `chat` namespace, the user name as the connection ID through `IDGenerator`, and every lifecycle hook logged |
+| [03-broadcast](https://github.com/kataras/neffos/tree/main/_examples/01-getting-started/03-broadcast) | Relaying to everyone else with `BroadcastOthers`, operator notices with `Server.Broadcast`, private messages with `Message.To`, `Exclude` |
+| [04-rooms](https://github.com/kataras/neffos/tree/main/_examples/01-getting-started/04-rooms) | `/join` and `/leave`, room-scoped chat, a `staff` room gated in `OnRoomJoin`, `IsForced` when a connection drops |
+| [05-encoding](https://github.com/kataras/neffos/tree/main/_examples/01-getting-started/05-encoding) | JSON bodies with `SendObject`, `msg.As[T]()`, `Marshal` and `MessageObjectMarshaler` (the encoder is `encoding/json/v2`); binary frames with `EmitBinary` and `SetBinary` |
+| [06-ask-and-errors](https://github.com/kataras/neffos/tree/main/_examples/01-getting-started/06-ask-and-errors) | `NSConn.Ask` and `Server.Ask` with context deadlines, `Message.Err`, `RegisterKnownError` and `errors.Is` across the wire |
+| [07-authentication](https://github.com/kataras/neffos/tree/main/_examples/01-getting-started/07-authentication) | A bearer token checked by HTTP middleware (401) and by `OnConnect`, the user kept with `Conn.Set` and `Conn.Get` |
+| [08-timeouts-and-limits](https://github.com/kataras/neffos/tree/main/_examples/01-getting-started/08-timeouts-and-limits) | `WithTimeout`: read and write deadlines, a heartbeat with `PingInterval`, `MaxMessageSize`; `Send` errors sorted with `IsTimeoutError` and `IsDisconnectError` |
+| [09-close-and-shutdown](https://github.com/kataras/neffos/tree/main/_examples/01-getting-started/09-close-and-shutdown) | Kicking a user with `Conn.Terminate(4000, reason)`, reading `CloseStatus(c.Err())` on both sides, and `Server.Shutdown` on Ctrl+C |
+| [10-struct-handler](https://github.com/kataras/neffos/tree/main/_examples/01-getting-started/10-struct-handler) | The server's handlers as a per-connection struct: `NewStruct`, `EventTrimPrefixMatcher`, `JoinConnHandlers`, and the limits through `SetTimeouts`, `SetPingInterval`, `SetMaxMessageSize` |
+| [11-testing](https://github.com/kataras/neffos/tree/main/_examples/01-getting-started/11-testing) | `main_test.go`: `httptest.NewServer(newServer())`, two Go clients per test, channel and `select` assertions, close codes |
+| [12-browser-client](https://github.com/kataras/neffos/tree/main/_examples/01-getting-started/12-browser-client) | The same chat from the browser: an `index.html` embedded with `//go:embed`, neffos.js `dial` with reconnection, `connect`, `emit`, `ask`, `joinRoom`, `emitBinary` |
 
 ## 02. Backends
 
@@ -58,9 +58,9 @@ Wiki: [[Upgraders and Dialers|Upgraders-and-dialers]], [[Choosing a backend|Choo
 
 | Example | Shows |
 | --- | --- |
-| [choose-backend](https://github.com/kataras/neffos/tree/master/_examples/02-backends/choose-backend) | One program, three backends: a `-backend gorilla\|gobwas\|coder` flag picks the `DefaultUpgrader` and `DefaultDialer` pair; any client talks to any server |
-| [custom-options](https://github.com/kataras/neffos/tree/master/_examples/02-backends/custom-options) | Each library's own options side by side: origin checks (`CheckOrigin`, `OriginPatterns`, a middleware for gobwas), a subprotocol, buffer sizes, handshake headers |
-| [socket-wrapper](https://github.com/kataras/neffos/tree/master/_examples/02-backends/socket-wrapper) | A frame-counting `Socket` wrapper through `Server.Upgrade` that passes on `SocketCloser`, `SocketPinger` and `SocketReadLimiter` |
+| [choose-backend](https://github.com/kataras/neffos/tree/main/_examples/02-backends/choose-backend) | One program, three backends: a `-backend gorilla\|gobwas\|coder` flag picks the `DefaultUpgrader` and `DefaultDialer` pair; any client talks to any server |
+| [custom-options](https://github.com/kataras/neffos/tree/main/_examples/02-backends/custom-options) | Each library's own options side by side: origin checks (`CheckOrigin`, `OriginPatterns`, a middleware for gobwas), a subprotocol, buffer sizes, handshake headers |
+| [socket-wrapper](https://github.com/kataras/neffos/tree/main/_examples/02-backends/socket-wrapper) | A frame-counting `Socket` wrapper through `Server.Upgrade` that passes on `SocketCloser`, `SocketPinger` and `SocketReadLimiter` |
 
 ## 03. Messaging
 
@@ -68,9 +68,9 @@ Wiki: [[Encoding]], [[Binary messages|Binary-messages]], [[Protobufs]], [[Native
 
 | Example | Shows |
 | --- | --- |
-| [protobuf](https://github.com/kataras/neffos/tree/master/_examples/03-messaging/protobuf) | Protocol Buffers bodies sent as binary frames with `EmitBinary`, a `.proto` file and its generated Go code |
-| [native-messages](https://github.com/kataras/neffos/tree/master/_examples/03-messaging/native-messages) | Plain websocket clients (a browser `WebSocket`, websocat) through `OnNativeMessage` and `Message.IsNative` |
-| [known-errors](https://github.com/kataras/neffos/tree/master/_examples/03-messaging/known-errors) | Error values shared by server and client with `RegisterKnownError` and `errors.Is`, a `ResolveError` method for error texts that carry data, and `CloseError{Code: 4001}` returned from an event |
+| [protobuf](https://github.com/kataras/neffos/tree/main/_examples/03-messaging/protobuf) | Protocol Buffers bodies sent as binary frames with `EmitBinary`, a `.proto` file and its generated Go code |
+| [native-messages](https://github.com/kataras/neffos/tree/main/_examples/03-messaging/native-messages) | Plain websocket clients (a browser `WebSocket`, websocat) through `OnNativeMessage` and `Message.IsNative` |
+| [known-errors](https://github.com/kataras/neffos/tree/main/_examples/03-messaging/known-errors) | Error values shared by server and client with `RegisterKnownError` and `errors.Is`, a `ResolveError` method for error texts that carry data, and `CloseError{Code: 4001}` returned from an event |
 
 ## 04. Handlers
 
@@ -78,8 +78,8 @@ Wiki: [[Struct handlers|Struct-handlers]], [[Namespaces]].
 
 | Example | Shows |
 | --- | --- |
-| [compose-handlers](https://github.com/kataras/neffos/tree/master/_examples/04-handlers/compose-handlers) | Building handlers in pieces: `Events.On`, `Namespaces.On`, `JoinConnHandlers` and the catch-all `OnAnyEvent` |
-| [struct-injector](https://github.com/kataras/neffos/tree/master/_examples/04-handlers/struct-injector) | `Struct[T].SetInjector(func(*NSConn) *T)` builds each connection's controller with its dependencies; `EventPrefixMatcher`; two controllers in two namespaces |
+| [compose-handlers](https://github.com/kataras/neffos/tree/main/_examples/04-handlers/compose-handlers) | Building handlers in pieces: `Events.On`, `Namespaces.On`, `JoinConnHandlers` and the catch-all `OnAnyEvent` |
+| [struct-injector](https://github.com/kataras/neffos/tree/main/_examples/04-handlers/struct-injector) | `Struct[T].SetInjector(func(*NSConn) *T)` builds each connection's controller with its dependencies; `EventPrefixMatcher`; two controllers in two namespaces |
 
 ## 05. Connections
 
@@ -87,9 +87,9 @@ Wiki: [[Connections]].
 
 | Example | Shows |
 | --- | --- |
-| [users-and-devices](https://github.com/kataras/neffos/tree/master/_examples/05-connections/users-and-devices) | One user with several connections: a registry keyed by user that sends to all of their devices |
-| [rate-limit](https://github.com/kataras/neffos/tree/master/_examples/05-connections/rate-limit) | A one-second window with `Conn.Increment` and `Conn.Decrement`; a client that floods is closed with `ClosePolicyViolation` and a reason |
-| [inspect-and-do](https://github.com/kataras/neffos/tree/master/_examples/05-connections/inspect-and-do) | An operator console over live connections: `GetConnections`, `GetConnectionsByNamespace`, `Server.Do`, `Conn.DisconnectAll`, `FireDisconnectAlways`, `ReconnectTries` |
+| [users-and-devices](https://github.com/kataras/neffos/tree/main/_examples/05-connections/users-and-devices) | One user with several connections: a registry keyed by user that sends to all of their devices |
+| [rate-limit](https://github.com/kataras/neffos/tree/main/_examples/05-connections/rate-limit) | A one-second window with `Conn.Increment` and `Conn.Decrement`; a client that floods is closed with `ClosePolicyViolation` and a reason |
+| [inspect-and-do](https://github.com/kataras/neffos/tree/main/_examples/05-connections/inspect-and-do) | An operator console over live connections: `GetConnections`, `GetConnectionsByNamespace`, `Server.Do`, `Conn.DisconnectAll`, `FireDisconnectAlways`, `ReconnectTries` |
 
 ## 06. Server push
 
@@ -97,8 +97,8 @@ Wiki: [[Broadcast]].
 
 | Example | Shows |
 | --- | --- |
-| [http-to-websocket](https://github.com/kataras/neffos/tree/master/_examples/06-server-push/http-to-websocket) | `POST /notify?user=` pushes to one user, or to everyone without `user`, with `Server.Broadcast` and `Message.To` |
-| [cron-notifications](https://github.com/kataras/neffos/tree/master/_examples/06-server-push/cron-notifications) | A scheduled job (robfig/cron) delivering pending notifications to the users who are online |
+| [http-to-websocket](https://github.com/kataras/neffos/tree/main/_examples/06-server-push/http-to-websocket) | `POST /notify?user=` pushes to one user, or to everyone without `user`, with `Server.Broadcast` and `Message.To` |
+| [cron-notifications](https://github.com/kataras/neffos/tree/main/_examples/06-server-push/cron-notifications) | A scheduled job (robfig/cron) delivering pending notifications to the users who are online |
 
 ## 07. Scale out
 
@@ -106,8 +106,8 @@ Wiki: [[Scale out|Scale-out]], [[Redis|Scale-out-using-redis]], [[Nats|Scale-out
 
 | Example | Shows |
 | --- | --- |
-| [redis-or-nats](https://github.com/kataras/neffos/tree/master/_examples/07-scale-out/redis-or-nats) | Two servers acting as one through Redis or NATS: `-addr` and `-exchange` flags, a browser page, a Dockerfile and `compose.yaml` |
-| [custom-stackexchange](https://github.com/kataras/neffos/tree/master/_examples/07-scale-out/custom-stackexchange) | A `StackExchange` of your own, with `StackExchangeInitializer` and `StackExchangeCloser`: an in-process bus joins two servers, `Server.Ask` crosses them, and a test checks both |
+| [redis-or-nats](https://github.com/kataras/neffos/tree/main/_examples/07-scale-out/redis-or-nats) | Two servers acting as one through Redis or NATS: `-addr` and `-exchange` flags, a browser page, a Dockerfile and `compose.yaml` |
+| [custom-stackexchange](https://github.com/kataras/neffos/tree/main/_examples/07-scale-out/custom-stackexchange) | A `StackExchange` of your own, with `StackExchangeInitializer` and `StackExchangeCloser`: an in-process bus joins two servers, `Server.Ask` crosses them, and a test checks both |
 
 ## 08. Load testing
 
@@ -117,9 +117,9 @@ Wiki: [[Architecture]].
 
 | Example | Shows |
 | --- | --- |
-| [server](https://github.com/kataras/neffos/tree/master/_examples/08-load-testing/server) | A server that counts connections and reports leftovers and memory; pick gobwas, gorilla or coder |
-| [clients](https://github.com/kataras/neffos/tree/master/_examples/08-load-testing/clients) | Many short-lived Go clients sending `test.data`, with an optional cap on open connections |
-| [broadcast](https://github.com/kataras/neffos/tree/master/_examples/08-load-testing/broadcast) | One process, a thousand clients, `Server.Broadcast` every two seconds until every message arrived |
+| [server](https://github.com/kataras/neffos/tree/main/_examples/08-load-testing/server) | A server that counts connections and reports leftovers and memory; pick gobwas, gorilla or coder |
+| [clients](https://github.com/kataras/neffos/tree/main/_examples/08-load-testing/clients) | Many short-lived Go clients sending `test.data`, with an optional cap on open connections |
+| [broadcast](https://github.com/kataras/neffos/tree/main/_examples/08-load-testing/broadcast) | One process, a thousand clients, `Server.Broadcast` every two seconds until every message arrived |
 
 ## 09. Integrations
 
@@ -127,7 +127,7 @@ Wiki: [[Authentication]].
 
 | Example | Shows |
 | --- | --- |
-| [iris-jwt](https://github.com/kataras/neffos/tree/master/_examples/09-integrations/iris-jwt) | neffos inside an Iris v12 app: `websocket.Handler` behind the `middleware/jwt` verifier, the verified user read in events with `websocket.GetContext` and `jwt.Get`. Its own module, pinned to the public iris release (and so to neffos v0.0.24) until iris ships against v0.1.0 |
+| [iris-jwt](https://github.com/kataras/neffos/tree/main/_examples/09-integrations/iris-jwt) | neffos inside an Iris v14 app: `middleware/websocket.New` behind the `middleware/jwt` verifier, the verified user read in events with `websocket.GetContext` and `jwt.Get`. Its own module, so the shared examples module stays free of the Iris dependency tree |
 
 ## The JavaScript client
 

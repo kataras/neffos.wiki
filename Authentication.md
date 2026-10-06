@@ -52,26 +52,25 @@ if err != nil {
 }
 ```
 
-Finally, let's continue with a more real-world example using JWT and Iris. Iris ships its own [jwt middleware](https://github.com/kataras/iris/tree/master/middleware/jwt) under `iris/v12/middleware/jwt`, no separate module to install.
+Finally, let's continue with a more real-world example using JWT and Iris. Iris v14 ships its own jwt middleware under `iris/v14/middleware/jwt` and its neffos adapter under `iris/v14/middleware/websocket`, no separate module to install.
 
 **1.** If you don't have Iris installed yet:
 
 ```sh
-$ go get github.com/kataras/iris/v12@latest
+$ go get github.com/kataras/iris/v14@latest
 ```
 
-**2.** This example extracts the token through a `"token"` url parameter with `jwt.FromQuery`. Authenticated clients should be designed to set that with a signed token. A `*jwt.Verifier` builds the middleware through its `Verify` method.
+**2.** A `*jwt.Verifier` reads the token from the `Authorization: Bearer` header. `WithQueryToken` also accepts a `?token=` url parameter, which a browser needs because its `WebSocket` cannot set handshake headers. The `Verify` method builds the middleware.
 
 ```go
 import (
     // [...]
-    "github.com/kataras/iris/v12/middleware/jwt"
+    "github.com/kataras/iris/v14/middleware/jwt"
 )
 
 // [...]
 
-verifier := jwt.NewVerifier(jwt.HS256, []byte("My Secret"))
-verifier.Extractors = []jwt.TokenExtractor{jwt.FromQuery}
+verifier := jwt.NewVerifier(jwt.HS256, []byte("My Secret")).WithQueryToken()
 
 type userClaims struct {
     Username string `json:"username"`
@@ -80,21 +79,25 @@ type userClaims struct {
 verifyMiddleware := verifier.Verify(func() any { return new(userClaims) })
 ```
 
-**3.** To register it before the websocket upgrade, prepend the `verifyMiddleware` to the registered websocket endpoint route, before `websocket.Handler(websocketServer)`.
+**3.** To register it before the websocket upgrade, prepend the `verifyMiddleware` to the registered websocket endpoint route, before `websocket.New(websocketServer, websocket.Options{})`, which must be the last handler because it hijacks the connection. A rejected token stops the chain, so no websocket is opened for it.
 
 ```go
 import (
-    "github.com/kataras/iris/v12"
-    "github.com/kataras/iris/v12/websocket"
+    "github.com/kataras/iris/v14"
+    "github.com/kataras/iris/v14/middleware/jwt"
+    "github.com/kataras/iris/v14/middleware/websocket"
     "github.com/kataras/neffos"
-
-    "github.com/kataras/iris/v12/middleware/jwt"
 )
 
 func main() {
     app := iris.New()
     // [websocketServer := neffos.New....]
-    app.Get("/echo", verifyMiddleware, websocket.Handler(websocketServer))
+    app.Get("/echo", verifyMiddleware, websocket.New(websocketServer, websocket.Options{
+        // Optional: the verified username becomes the connection ID.
+        IDGenerator: func(ctx iris.Context) string {
+            return jwt.Get(ctx).(*userClaims).Username
+        },
+    }))
     app.Listen(":8080")
 }
 ```
@@ -119,7 +122,7 @@ websocketServer.OnConnect = func(c *neffos.Conn) error {
 }
 ```
 
-**4.** To get the claims inside a websocket event callback, use `jwt.Get`, which returns the value the `Verify` middleware stored:
+**4.** To get the claims inside a websocket event callback, use `jwt.Get` on `websocket.GetContext(conn)`, a read-only copy of the handshake request's context that keeps the value the `Verify` middleware stored:
 
 ```go
 func(nsConn *neffos.NSConn, msg neffos.Message) error {
@@ -132,7 +135,7 @@ func(nsConn *neffos.NSConn, msg neffos.Message) error {
 }
 ```
 
-**5.** And the client side, in this case a browser, might look something like this. A browser's `WebSocket` cannot set custom headers, so the token travels as a `?token=` query parameter, matching the `jwt.FromQuery` extractor above.
+**5.** And the client side, in this case a browser, might look something like this. A browser's `WebSocket` cannot set custom headers, so the token travels as a `?token=` query parameter, which `WithQueryToken` above accepts.
 
 ```js
 const token = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIx" +

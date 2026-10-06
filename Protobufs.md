@@ -72,4 +72,4 @@ if err := proto.Unmarshal(msg.Body, &userMsg); err != nil {
 // userMsg.Text == "text from terminal"
 ```
 
-Read the complete source code by navigating to the repository's [_examples/03-messaging/protobuf](https://github.com/kataras/neffos/tree/master/_examples/03-messaging/protobuf) directory.
+Read the complete source code by navigating to the repository's [_examples/03-messaging/protobuf](https://github.com/kataras/neffos/tree/main/_examples/03-messaging/protobuf) directory.

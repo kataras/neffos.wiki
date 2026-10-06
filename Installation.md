@@ -57,7 +57,7 @@ If you're behind a corporate proxy, replace `https://proxy.golang.org` with your
 go get -u github.com/kataras/neffos@latest
 ```
 
-Prefer tagged releases for production. The `master` branch is usually stable but may include unreleased changes, so use it only when you need a specific unreleased fix.
+Prefer tagged releases for production. The `main` branch is usually stable but may include unreleased changes, so use it only when you need a specific unreleased fix.
 
 ## Browser / Node.js client
 

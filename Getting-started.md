@@ -200,35 +200,30 @@ func(c *neffos.NSConn, msg neffos.Message) error {
 }
 ```
 
-Otherwise install iris using the `go get github.com/kataras/iris/v12@latest` terminal command.
-Iris has its own adapter for neffos, it lives inside its `iris/websocket` sub-package, we need to import that as well.
+Otherwise install iris using the `go get github.com/kataras/iris/v14@latest` terminal command.
+Iris has its own adapter for neffos, it lives inside its `iris/v14/middleware/websocket` package, we need to import that as well.
 
 ```go
 import (
     // [...]
-    "github.com/kataras/iris/v12"
-    "github.com/kataras/iris/v12/websocket"
+    "github.com/kataras/iris/v14"
+    "github.com/kataras/iris/v14/middleware/websocket"
 )
 
 func main() {
     // [websocketServer := neffos.New...]
     app := iris.New()
 
+    // websocket.New turns the neffos server into an Iris handler. It must be
+    // the last handler of the route, because it hijacks the connection.
     //
-    // You can either use the websocketServer.IDGenerator:
-    // (http.ResponseWriter, *http.Request) string
-    // as expected.
+    // The connection ID comes from websocketServer.IDGenerator,
+    // (http.ResponseWriter, *http.Request) string, unless you set an Iris one:
     //
-    // However, if you want to use a specific Iris one:
-    // func(ctx iris.Context) string
-    // set it as a second input argument on the `websocket.Handler` func.
-    // irisIDGenenerator = func(ctx iris.Context) string {
-    //    return ctx.GetHeader("X-Username")
-    // }
-    // websocket.Handler(websocketServer, irisIDGenerator)
-    //
-
-    app.Get("/echo", websocket.Handler(websocketServer))
+    // websocket.Options{IDGenerator: func(ctx iris.Context) string {
+    //     return ctx.Header("X-Username")
+    // }}
+    app.Get("/echo", websocket.New(websocketServer, websocket.Options{}))
 
     app.Listen(":8080")
 }
@@ -237,10 +232,10 @@ func main() {
 **Access the `iris.Context` from Conn**:
 
 ```go
-import "github.com/kataras/iris/v12/websocket"
+import "github.com/kataras/iris/v14/middleware/websocket"
 
 var _ = func(c *neffos.NSConn, msg neffos.Message) error {
-    ctx := websocket.GetContext(c.Conn)
+    ctx := websocket.GetContext(c.Conn) // a read-only copy of the handshake request's context
     _ = ctx
     return nil
 }

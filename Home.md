@@ -1,4 +1,7 @@
-[[https://github.com/kataras/neffos/raw/master/gh_logo.png|alt=neffos]]
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/kataras/neffos/main/gh_logo_dark.png">
+  <img src="https://raw.githubusercontent.com/kataras/neffos/main/gh_logo.png" alt="neffos: real-time framework for Go" width="433">
+</picture>
 
 Welcome to **neffos** - a lightweight real-time framework based on [WebSockets](https://developer.mozilla.org/en-US/docs/Web/API/WebSockets_API) for [Go](https://golang.org).
 

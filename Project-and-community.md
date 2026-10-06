@@ -4,7 +4,7 @@ Let's build the future of real-time cross-platform communication together.
 
 ## Contributing
 
-To get involved, share your ideas, and collaborate with us, head to our [Contributing](https://github.com/kataras/neffos/blob/master/CONTRIBUTING.md) home page.
+To get involved, share your ideas, and collaborate with us, head to our [Contributing](https://github.com/kataras/neffos/blob/main/CONTRIBUTING.md) home page.
 
 ## Tell the world
 
