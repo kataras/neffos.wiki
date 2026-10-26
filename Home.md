@@ -14,7 +14,7 @@ This wiki is the main source of documentation for **developers** working with (o
 * [[Getting Started|Getting-started]]
 * [[Architecture]]
 * [[Examples]]
-* [[What's new in v0.1.0|Migrating-to-v0.1.0]]
+* [[What's new in v0.0.25|Migrating-to-v0.0.25]]
 
 **Concepts**
 * [[Upgraders and Dialers|Upgraders-and-dialers]]
@@ -46,6 +46,6 @@ This wiki is the main source of documentation for **developers** working with (o
 * [[Scale out using Nats|Scale-out-using-nats]]
 * [[Writing a custom StackExchange|Custom-StackExchange]]
 
-## v0.1.0
+## v0.0.25
 
-neffos v0.1.0 adds close codes and a heartbeat, a message size limit, `Conn.Send`, `Server.Shutdown`, a `coder` backend, and a redis stack exchange on go-redis. It requires Go 1.27 and uses its generic methods (`msg.As[T]()`, `c.Conn.Value[T](key)`, `c.AskObject[Reply](...)`, `Struct[T]`) and `encoding/json/v2`; a few v0.0.x signatures change, listed in a table on the migration page. The JavaScript client, neffos.js, moves to 0.3.0 with ESM, CJS and global builds and built-in reconnect. See [[What's new in v0.1.0|Migrating-to-v0.1.0]] for the full list, two-line snippets of the new API, and an old-to-new example path table.
+neffos v0.0.25 adds close codes and a heartbeat, a message size limit, `Conn.Send`, `Server.Shutdown`, a `coder` backend, and a redis stack exchange on go-redis. It requires Go 1.27 and uses its generic methods (`msg.As[T]()`, `c.Conn.Value[T](key)`, `c.AskObject[Reply](...)`, `Struct[T]`) and `encoding/json/v2`; a few v0.0.x signatures change, listed in a table on the migration page. The JavaScript client, neffos.js, moves to 0.3.0 with ESM, CJS and global builds and built-in reconnect. See [[What's new in v0.0.25|Migrating-to-v0.0.25]] for the full list, two-line snippets of the new API, and an old-to-new example path table.

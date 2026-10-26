@@ -1,6 +1,6 @@
 ## When to use this page
 
-- You're upgrading a project from neffos v0.0.x and want the full list of what changed, beyond the short summary on [[Installation]].
+- You're upgrading a project from neffos v0.0.24 or earlier and want the full list of what changed, beyond the short summary on [[Installation]].
 - You're upgrading neffos.js from 0.2.0 to 0.3.0 alongside the Go server.
 - You moved an old `_examples/` path in a fork or a bookmark and need the new one.
 - Your build broke on `neffos.Marshal`, `Conn.Get`, `NewStruct`, `SetInjector`, `Broadcast` or `EnableDebug` and you want the one-line fix for each.
@@ -8,16 +8,16 @@
 ## TL;DR
 
 ```bash
-go get github.com/kataras/neffos@v0.1.0
+go get github.com/kataras/neffos@v0.0.25
 ```
 
-The module floor is **Go 1.27**. Most of v0.1.0 is additive, but a handful of signatures change where the old form took an `any` or exposed `reflect`; every one of them is a compile error with a one-line fix, listed in the table under "Go 1.27 and the API changes" right below. Four runtime differences are called out under "Behaviour changes to check". Pair it with **neffos.js 0.3.0** if you have a JavaScript client; that one does have breaking changes, listed near the bottom of this page. The wire protocol is unchanged, so old and new servers and clients keep talking to each other during a rollout.
+The module floor is **Go 1.27**. Most of v0.0.25 is additive, but a handful of signatures change where the old form took an `any` or exposed `reflect`; every one of them is a compile error with a one-line fix, listed in the table under "Go 1.27 and the API changes" right below. Four runtime differences are called out under "Behaviour changes to check". Pair it with **neffos.js 0.3.0** if you have a JavaScript client; that one does have breaking changes, listed near the bottom of this page. The wire protocol is unchanged, so old and new servers and clients keep talking to each other during a rollout.
 
 ## Go 1.27 and the API changes
 
 Go 1.27 lets a method declare its own type parameters, and neffos uses that where v0.0.x returned `any` or asked for a type assertion. The compiler finds every call site for you; this table is the fix for each.
 
-| v0.0.x | v0.1.0 |
+| v0.0.24 and earlier | v0.0.25 |
 |---|---|
 | `neffos.Marshal(v) []byte` | `neffos.Marshal(v) ([]byte, error)`; usually you want `c.SendObject(event, v)`, `room.SendObject(event, v)`, `c.AskObject[Reply](ctx, event, v)` or `neffos.ReplyObject(v)` instead |
 | `var v T; msg.Unmarshal(&v)` | still works; or `v, err := msg.As[T]()` |
@@ -205,7 +205,7 @@ Four things that are not bugs, but can be visible if your code depends on the ol
 
 ## neffos.js 0.3.0 pairing
 
-Pair v0.1.0 with **neffos.js 0.3.0**: both speak the same wire protocol as the v0.0.x line, so you can upgrade either side first, but 0.3.0 is where the JavaScript client's own breaking changes land.
+Pair v0.0.25 with **neffos.js 0.3.0**: both speak the same wire protocol as v0.0.24 and earlier, so you can upgrade either side first, but 0.3.0 is where the JavaScript client's own breaking changes land.
 
 - **Bundle names**: `neffos.js` (ESM) and `neffos.cjs` (CommonJS) for `import * as neffos from "neffos.js"` / `require("neffos.js")`, plus `neffos.browser.js` and the `neffos.global.js`/`neffos.global.min.js` IIFE for a `<script>` tag.
 - **`ws` is optional.** It is only reached through a dynamic `import("ws")`, used on Node below 22 (no global `WebSocket`) or when you pass a custom `Options.WebSocket` built on it to get real handshake headers. Browsers and Node 22+ need nothing extra; headers go as `X-Websocket-Header-...` URL parameters instead of real headers in that case.
@@ -240,7 +240,7 @@ Every example is now a single `main.go` (plus an `index.html` where a browser pa
 
 ## See also
 
-- [[Installation]], the version floor and how to pin `v0.1.0`
+- [[Installation]], the version floor and how to pin `v0.0.25`
 - [[Encoding]], [[Connections]], [[Struct handlers|Struct-handlers]], [[Broadcast]], [[Debugging]], the pages behind each row of the API table
 - [[Close codes and shutdown|Close-codes-and-shutdown]], [[Timeouts]], [[Binary messages|Binary-messages]], the new APIs in full
 - [[Scale out using Redis|Scale-out-using-redis]], [[Scale out using Nats|Scale-out-using-nats]], the two fixed backends

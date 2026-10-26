@@ -58,7 +58,7 @@ Every neffos server using the same redis server and the same channel prefix shar
 | messages sent to one connection (`Message.To`) | `<prefix>.<connID>.` |
 | `Server.Ask` replies | `<prefix>.ask.<token>` |
 
-The namespace and connection channel names match earlier neffos versions, so older and newer servers on the same redis still share broadcasts. `Server.Ask` needs every server on v0.1.0 or newer.
+The namespace and connection channel names match earlier neffos versions, so older and newer servers on the same redis still share broadcasts. `Server.Ask` needs every server on v0.0.25 or newer.
 
 ## Shutdown
 

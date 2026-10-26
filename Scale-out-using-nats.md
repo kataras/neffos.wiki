@@ -43,9 +43,9 @@ The characters nats gives a meaning to in a subject (`.`, `*`, `>` and whitespac
 
 `StackExchange.Close` drains the subscriber connection (so in-flight messages are delivered before it closes), then closes the publisher connection. It's idempotent: the first call returns the first error seen, later calls return nil. `Server.Close` and `Server.Shutdown` both call it once they've terminated every connection.
 
-## v0.1.0 fixes
+## v0.0.25 fixes
 
-The nats stack exchange was rewritten for v0.1.0:
+The nats stack exchange was rewritten for v0.0.25:
 
 - It now holds exactly two nats connections for its whole life (one to publish, one to subscribe), instead of opening a new connection per websocket connection and per `Ask`.
 - `Ask` starts no extra goroutine and opens no extra connection; it uses a synchronous subscription bounded by the caller's context and the connect timeout.

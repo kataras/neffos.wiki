@@ -33,7 +33,7 @@ func main() {
 }
 ```
 
-Before v0.1.0 `EnableDebug` took an `any` and looked for `Debugf`, `Logf` or `Printf` at runtime; a value with none of them silently fell back to the default logger. The typed parameter makes that a compile error instead.
+Before v0.0.25 `EnableDebug` took an `any` and looked for `Debugf`, `Logf` or `Printf` at runtime; a value with none of them silently fell back to the default logger. The typed parameter makes that a compile error instead.
 
 ## What it logs, and what it costs
 

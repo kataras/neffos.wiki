@@ -22,7 +22,7 @@ module your_project_name
 go 1.27
 
 require (
-    github.com/kataras/neffos v0.1.0
+    github.com/kataras/neffos v0.0.25
 )
 ```
 
@@ -83,7 +83,7 @@ Types are bundled, no separate `@types/*` install required.
 
 ## Upgrading from v0.0.x
 
-neffos v0.1.0 adds close codes, a heartbeat, a message size limit, `Conn.Send`, `Server.Shutdown`, a `coder` backend and a redis stack exchange on go-redis. It requires Go 1.27 and uses its generic methods: `msg.As[T]()`, `c.Conn.Value[T](key)`, `c.AskObject[Reply](...)`, a typed `Struct[T]` handler, and `encoding/json/v2` for message bodies. See [[What's new in v0.1.0|Migrating-to-v0.1.0]] for the full list, the old-to-new API table, snippets of the new API and an old-to-new example path table.
+neffos v0.0.25 adds close codes, a heartbeat, a message size limit, `Conn.Send`, `Server.Shutdown`, a `coder` backend and a redis stack exchange on go-redis. It requires Go 1.27 and uses its generic methods: `msg.As[T]()`, `c.Conn.Value[T](key)`, `c.AskObject[Reply](...)`, a typed `Struct[T]` handler, and `encoding/json/v2` for message bodies. See [[What's new in v0.0.25|Migrating-to-v0.0.25]] for the full list, the old-to-new API table, snippets of the new API and an old-to-new example path table.
 
 ## See also
 

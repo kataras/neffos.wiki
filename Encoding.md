@@ -16,7 +16,7 @@ func (m *Message) Unmarshal(outPtr any) error
 func Marshal(v any) ([]byte, error)
 ```
 
-`SendObject` is `Send` for a value: it encodes `v` and sends the result as the body, or returns the encoding error and sends nothing. `AskObject` and `ReplyObject` do the same for the request/response pattern, see [[The ask method|The-ask-method]]. On the receiving side `msg.As[T]()` decodes the body into a new `T`; `msg.Unmarshal(&v)` is the same thing for a value you already have. `Marshal` is the function all of them call; use it when you build a `neffos.Message` by hand, for example for `Server.Broadcast`. It used to return only `[]byte` and hide a failure in the body text; since v0.1.0 it returns the error.
+`SendObject` is `Send` for a value: it encodes `v` and sends the result as the body, or returns the encoding error and sends nothing. `AskObject` and `ReplyObject` do the same for the request/response pattern, see [[The ask method|The-ask-method]]. On the receiving side `msg.As[T]()` decodes the body into a new `T`; `msg.Unmarshal(&v)` is the same thing for a value you already have. `Marshal` is the function all of them call; use it when you build a `neffos.Message` by hand, for example for `Server.Broadcast`. It used to return only `[]byte` and hide a failure in the body text; since v0.0.25 it returns the error.
 
 ```go
 "chat": func(c *neffos.NSConn, msg neffos.Message) error {

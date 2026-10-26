@@ -52,7 +52,7 @@ The first parameter is the `exceptSender`, a `neffos.Sender`. Pass `nil` to broa
 - `*neffos.Room` (the connection that joined the room; the room's other members still receive the message)
 - `neffos.Exclude("connection-id")` if you only have the string ID
 
-All four work the same under a [[Scale out|Scale-out]] `StackExchange`: the exclusion travels with the message through redis or nats, so the sender does not get its own broadcast back from another node either. `Exclude` resolves the ID against the connections of the server you call it on; an ID that belongs to a connection on another node is excluded on this node only. (Before v0.1.0, `Exclude` and `*Room` were silently ignored whenever a `StackExchange` was configured.)
+All four work the same under a [[Scale out|Scale-out]] `StackExchange`: the exclusion travels with the message through redis or nats, so the sender does not get its own broadcast back from another node either. `Exclude` resolves the ID against the connections of the server you call it on; an ID that belongs to a connection on another node is excluded on this node only. (Before v0.0.25, `Exclude` and `*Room` were silently ignored whenever a `StackExchange` was configured.)
 
 ## Targeting a specific connection (`Message.To`)
 

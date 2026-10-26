@@ -12,7 +12,7 @@ In this example, for simplicity, the client asks and the server replies, but thi
 
 The application is fairly simple, the client will provide a date `month-day-year` and server will reply back if its a work day or if the date is not valid for work, it's a day off or the provided time format is invalid.
 
-Calling `Ask` from inside an event callback is safe: the reader goroutine that would otherwise be blocked running that callback dispatches any unrelated incoming frame to its own event while it waits for the `Ask` reply, on the same goroutine. So a handler that calls `Ask` can end up running another handler re-entrantly before its own `Ask` call returns. See [[What's new in v0.1.0|Migrating-to-v0.1.0]] for the behaviour-change note and `Conn.Ask`'s doc comment for the precise condition.
+Calling `Ask` from inside an event callback is safe: the reader goroutine that would otherwise be blocked running that callback dispatches any unrelated incoming frame to its own event while it waits for the `Ask` reply, on the same goroutine. So a handler that calls `Ask` can end up running another handler re-entrantly before its own `Ask` call returns. See [[What's new in v0.0.25|Migrating-to-v0.0.25]] for the behaviour-change note and `Conn.Ask`'s doc comment for the precise condition.
 
 ## Create & run the Server
 

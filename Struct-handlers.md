@@ -146,7 +146,7 @@ notesController := neffos.NewStruct(&notes{}).
 	})
 ```
 
-The injector builds the whole `*notes` value itself, with `store` and `log` closed over from `newHandler`'s arguments; neffos still fills the `Conn` field afterwards. Before v0.1.0 the injector took a `reflect.Type` and returned a `reflect.Value`; the typed form is the same idea with the compiler checking the type. This example also shows `EventPrefixMatcher("Note")`: unlike `EventTrimPrefixMatcher`, it keeps the method's full name as the event name (`NoteAdd` stays `"NoteAdd"`) and filters out any method whose name does not start with the prefix. (A helper like `notes.user() string` is never in the running either way: its signature does not match a handler's, so it is skipped before the matcher even runs.)
+The injector builds the whole `*notes` value itself, with `store` and `log` closed over from `newHandler`'s arguments; neffos still fills the `Conn` field afterwards. Before v0.0.25 the injector took a `reflect.Type` and returned a `reflect.Value`; the typed form is the same idea with the compiler checking the type. This example also shows `EventPrefixMatcher("Note")`: unlike `EventTrimPrefixMatcher`, it keeps the method's full name as the event name (`NoteAdd` stays `"NoteAdd"`) and filters out any method whose name does not start with the prefix. (A helper like `notes.user() string` is never in the running either way: its signature does not match a handler's, so it is skipped before the matcher even runs.)
 
 ## Reading the controller from outside: `Instance`
 

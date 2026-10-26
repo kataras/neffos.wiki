@@ -3,7 +3,7 @@
 * [[Getting Started|Getting-started]]
 * [[Architecture]]
 * [[Examples]]
-* [[What's new in v0.1.0|Migrating-to-v0.1.0]]
+* [[What's new in v0.0.25|Migrating-to-v0.0.25]]
 
 **Concepts**
 * [[Upgraders and Dialers|Upgraders-and-dialers]]
