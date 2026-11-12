@@ -95,7 +95,8 @@ func main() {
     app.Get("/echo", verifyMiddleware, websocket.New(websocketServer, websocket.Options{
         // Optional: the verified username becomes the connection ID.
         IDGenerator: func(ctx iris.Context) string {
-            return jwt.Get(ctx).(*userClaims).Username
+            claims, _ := jwt.Get[*userClaims](ctx)
+            return claims.Username
         },
     }))
     app.Listen(":8080")
@@ -127,7 +128,7 @@ websocketServer.OnConnect = func(c *neffos.Conn) error {
 ```go
 func(nsConn *neffos.NSConn, msg neffos.Message) error {
     ctx := websocket.GetContext(nsConn.Conn)
-    user := jwt.Get(ctx).(*userClaims)
+    user, _ := jwt.Get[*userClaims](ctx)
 
     log.Printf("This is an authenticated request for %s\n", user.Username)
     // [...]
